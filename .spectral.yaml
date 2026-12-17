@@ -1,0 +1,10 @@
+extends: spectral:oas
+rules:
+  require-authentication:
+    description: Every API must define authentication.
+    message: API must define how callers authenticate (security).
+    severity: error
+    given: "$"
+    then:
+      field: security
+      function: truthy

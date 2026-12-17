@@ -1,0 +1,360 @@
+openapi: 3.0.3
+info:
+  title: Pizza Builder API
+  version: 0.1.0
+  description: Build a pizza by picking a size, a crust and toppings.
+  contact:
+    name: Mike Harris
+servers:
+  - url: https://api.example.com/v1
+security:
+  - ApiKeyAuth: []
+paths:
+  /sizes:
+    get:
+      summary: List pizza sizes
+      description: Returns every pizza size you can order, with its diameter and base price.
+      operationId: listSizes
+      tags:
+        - Options
+      responses:
+        '200':
+          description: A list of pizza sizes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Size'
+              example:
+                - id: small
+                  name: Small
+                  diameterInches: 10
+                  basePrice: 9.00
+                - id: medium
+                  name: Medium
+                  diameterInches: 12
+                  basePrice: 11.00
+                - id: large
+                  name: Large
+                  diameterInches: 14
+                  basePrice: 13.00
+  /crusts:
+    get:
+      summary: List crusts
+      description: Returns every crust you can choose, with any extra charge it adds.
+      operationId: listCrusts
+      tags:
+        - Options
+      responses:
+        '200':
+          description: A list of crusts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Crust'
+              example:
+                - id: thin
+                  name: Thin
+                  extraPrice: 0.00
+                - id: hand-tossed
+                  name: Hand-tossed
+                  extraPrice: 0.00
+                - id: pan
+                  name: Pan
+                  extraPrice: 1.00
+                - id: stuffed
+                  name: Stuffed
+                  extraPrice: 2.50
+                - id: deep-dish
+                  name: Chicago deep dish
+                  extraPrice: 3.00
+  /toppings:
+    get:
+      summary: List toppings
+      description: Returns every topping you can add, grouped by category, with its price.
+      operationId: listToppings
+      tags:
+        - Options
+      responses:
+        '200':
+          description: A list of toppings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Topping'
+              example:
+                - id: pepperoni
+                  name: Pepperoni
+                  category: meat
+                  price: 1.50
+                - id: sausage
+                  name: Sausage
+                  category: meat
+                  price: 1.50
+                - id: mushrooms
+                  name: Mushrooms
+                  category: veggie
+                  price: 1.00
+                - id: jalapenos
+                  name: Jalapeños
+                  category: veggie
+                  price: 1.00
+                - id: onions
+                  name: Onions
+                  category: veggie
+                  price: 1.00
+  /pizzas:
+    post:
+      summary: Build a pizza
+      description: >-
+        Builds a pizza from a size, a crust and up to 3 toppings, and returns it
+        with an ID, a name and its total price. Get valid values from
+        GET /sizes, GET /crusts and GET /toppings.
+      operationId: createPizza
+      tags:
+        - Pizzas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PizzaRequest'
+            example:
+              size: large
+              crust: pan
+              toppings: [pepperoni, jalapenos]
+      responses:
+        '201':
+          description: The pizza was built.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pizza'
+              example:
+                id: pz_8f3k2m
+                name: The Spicy Pan
+                size: large
+                crust: pan
+                toppings: [pepperoni, jalapenos]
+                price: 16.50
+        '400':
+          description: Something in the request isn't valid. The error says what and how to fix it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                tooManyToppings:
+                  summary: More than 3 toppings
+                  value:
+                    code: too_many_toppings
+                    message: A pizza can have up to 3 toppings. You sent 4.
+                    field: toppings
+                    fix: Remove at least 1 topping and try again.
+                unknownTopping:
+                  summary: A topping that isn't on the list
+                  value:
+                    code: unknown_topping
+                    message: We don't have a topping called "pineapple".
+                    field: toppings
+                    fix: Call GET /toppings to see the toppings you can choose.
+        '401':
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: invalid_api_key
+                message: We couldn't find a valid API key on this request.
+                fix: Send your key in the x-api-key header.
+  /pizzas/{id}:
+    get:
+      summary: Look up a pizza
+      description: Returns a pizza you built earlier, using the id from POST /pizzas.
+      operationId: getPizza
+      tags:
+        - Pizzas
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The pizza's id, returned when you built it.
+          schema:
+            type: string
+          example: pz_8f3k2m
+      responses:
+        '200':
+          description: The pizza.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pizza'
+              example:
+                id: pz_8f3k2m
+                name: The Spicy Pan
+                size: large
+                crust: pan
+                toppings: [pepperoni, jalapenos]
+                price: 16.50
+        '404':
+          description: No pizza has that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: pizza_not_found
+                message: We couldn't find a pizza with id "pz_0000".
+                field: id
+                fix: Check the id returned by POST /pizzas.
+        '401':
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: invalid_api_key
+                message: We couldn't find a valid API key on this request.
+                fix: Send your key in the x-api-key header.
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Your Pizza Builder API key. Send it in the x-api-key header on every request.
+  schemas:
+    Size:
+      type: object
+      required: [id, name, diameterInches, basePrice]
+      properties:
+        id:
+          type: string
+          description: The value to send when you build a pizza.
+          example: large
+        name:
+          type: string
+          description: Display name.
+          example: Large
+        diameterInches:
+          type: integer
+          example: 14
+        basePrice:
+          type: number
+          description: Price in US dollars before toppings.
+          example: 13.00
+    Crust:
+      type: object
+      required: [id, name, extraPrice]
+      properties:
+        id:
+          type: string
+          description: The value to send when you build a pizza.
+          example: pan
+        name:
+          type: string
+          description: Display name.
+          example: Pan
+        extraPrice:
+          type: number
+          description: Amount in US dollars added to the size's base price. 0 means no extra charge.
+          example: 1.00
+    Topping:
+      type: object
+      required: [id, name, category, price]
+      properties:
+        id:
+          type: string
+          description: The value to send when you build a pizza.
+          example: jalapenos
+        name:
+          type: string
+          description: Display name.
+          example: Jalapeños
+        category:
+          type: string
+          enum: [meat, veggie, cheese]
+          description: The kind of topping.
+          example: veggie
+        price:
+          type: number
+          description: Price in US dollars for adding this topping.
+          example: 1.00
+    PizzaRequest:
+      type: object
+      required: [size, crust]
+      properties:
+        size:
+          type: string
+          description: A size id from GET /sizes.
+          example: large
+        crust:
+          type: string
+          description: A crust id from GET /crusts.
+          example: pan
+        toppings:
+          type: array
+          description: Up to 3 topping ids from GET /toppings. To double a topping, list it twice (each counts toward the 3). Leave it out or send an empty list for a plain cheese pizza.
+          maxItems: 3
+          items:
+            type: string
+          example: [pepperoni, jalapenos]
+    Pizza:
+      type: object
+      required: [id, name, size, crust, toppings, price]
+      properties:
+        id:
+          type: string
+          description: Use this to look the pizza up later.
+          example: pz_8f3k2m
+        name:
+          type: string
+          description: A fun name for your pizza.
+          example: The Spicy Pan
+        size:
+          type: string
+          example: large
+        crust:
+          type: string
+          example: pan
+        toppings:
+          type: array
+          items:
+            type: string
+          example: [pepperoni, jalapenos]
+        price:
+          type: number
+          description: Total in US dollars (size + crust + toppings).
+          example: 16.50
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: A short, stable code your app can check for.
+          example: too_many_toppings
+        message:
+          type: string
+          description: What went wrong, in plain words.
+          example: A pizza can have up to 3 toppings. You sent 4.
+        field:
+          type: string
+          description: The part of the request that caused the error, if there is one.
+          example: toppings
+        fix:
+          type: string
+          description: What to do next.
+          example: Remove at least 1 topping and try again.
+tags:
+  - name: Options
+    description: The sizes, crusts and toppings you can choose from
+  - name: Pizzas
+    description: Build pizzas and look them up

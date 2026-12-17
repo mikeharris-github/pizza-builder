@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Java / Maven build output
+target/
+*.class
+
+# Editor settings
+.vscode/
+.idea/
+
+# Files the Claude desktop app saves into folders
+Claude outputs/
