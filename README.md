@@ -4,7 +4,7 @@ A small API for building pizzas: pick a size, a crust and up to 3 toppings, and 
 
 ## Why I built this
 
-I'm a product manager with years of experience working on APIs, developer tools and platforms. I built Pizza Builder to work through every step of an API myself, end to end:
+I'm a product manager with years of experience working on API platforms, developer portals and developer tools. I built Pizza Builder to work through every step of an API myself, end to end:
 
 - **Spec first:** the OpenAPI contract was written and reviewed before any code.
 - **Governance:** the spec is linted against a set of rules, including one that every API must define authentication.
