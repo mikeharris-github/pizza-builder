@@ -196,3 +196,5 @@ npx @stoplight/spectral-cli lint openapi.yaml
 ```
 
 This needs Node.js.
+
+The same check runs automatically on GitHub for every push and pull request (see `.github/workflows/lint-spec.yml`). If the spec breaks a rule marked as an error, the check fails.

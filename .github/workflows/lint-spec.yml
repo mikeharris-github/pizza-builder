@@ -1,0 +1,23 @@
+# Lint the OpenAPI spec with Spectral on every push and pull request.
+# The check fails (red X) if the spec breaks any rule marked as an error.
+name: Lint API spec
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  spectral:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint openapi.yaml with Spectral
+        run: npx -y @stoplight/spectral-cli@6 lint openapi.yaml --ruleset .spectral.yaml
