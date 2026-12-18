@@ -33,6 +33,22 @@ def call_api(method: str, path: str, body: dict | None = None) -> str:
 
 
 @mcp.tool()
+def list_sizes() -> str:
+    """List the pizza sizes available in the Pizza Builder API, with each
+    size's id, diameter in inches and base price. Use this to get valid size
+    ids before building a pizza."""
+    return call_api("GET", "/sizes")
+
+
+@mcp.tool()
+def list_crusts() -> str:
+    """List the crusts available in the Pizza Builder API, with each crust's
+    id and the extra price it adds (0 means no extra charge). Use this to get
+    valid crust ids before building a pizza."""
+    return call_api("GET", "/crusts")
+
+
+@mcp.tool()
 def list_toppings() -> str:
     """List the toppings available in the Pizza Builder API, with each
     topping's id, category (meat, veggie or cheese) and price. Use this
@@ -42,10 +58,10 @@ def list_toppings() -> str:
 
 @mcp.tool()
 def build_pizza(
-    size: Annotated[str, Field(description='The size id: "small", "medium" or "large".')],
+    size: Annotated[str, Field(description='A size id from list_sizes, e.g. "large".')],
     crust: Annotated[
         str,
-        Field(description='The crust id: "thin", "hand-tossed", "pan", "stuffed" or "deep-dish".'),
+        Field(description='A crust id from list_crusts, e.g. "pan".'),
     ],
     toppings: Annotated[
         list[str] | None,

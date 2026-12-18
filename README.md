@@ -1,5 +1,7 @@
 # Pizza Builder API
 
+[![Lint API spec](https://github.com/mikeharris-github/pizza-builder/actions/workflows/lint-spec.yml/badge.svg)](https://github.com/mikeharris-github/pizza-builder/actions/workflows/lint-spec.yml)
+
 A small API for building pizzas: pick a size, a crust and up to 3 toppings, and get back your pizza with a name and a price.
 
 ## Why I built this
@@ -126,6 +128,8 @@ The MCP server doesn't hold any business rules. It passes requests to the API, s
 
 | Tool | What it does | API call |
 |---|---|---|
+| `list_sizes` | List pizza sizes and their base prices | `GET /sizes` |
+| `list_crusts` | List crusts and what each adds to the price | `GET /crusts` |
 | `list_toppings` | List toppings, their categories and prices | `GET /toppings` |
 | `build_pizza` | Build a pizza from a size, a crust and up to 3 toppings | `POST /pizzas` |
 | `get_pizza` | Look up a pizza you built, by its id | `GET /pizzas/{id}` |
