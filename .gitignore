@@ -11,3 +11,6 @@ target/
 
 # Files the Claude desktop app saves into folders
 Claude outputs/
+
+# Python cache
+__pycache__/
