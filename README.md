@@ -4,13 +4,12 @@ A small API for building pizzas: pick a size, a crust and up to 3 toppings, and 
 
 ## Why I built this
 
-I'm a product manager with years of experience working on API platforms, developer portals and developer tools. I built Pizza Builder to work through every step of an API myself, end to end:
+I'm a product manager with years of experience working on API platforms, developer portals and developer tools. I built Pizza Builder to work through every step myself, end to end: designing and building an API, then building an MCP server with tools that use it, so AI agents can work with the API as well as developers writing code.
 
 - **Spec first:** the OpenAPI contract was written and reviewed before any code.
 - **Governance:** the spec is linted against a set of rules, including one that every API must define authentication.
 - **Developer experience:** a quickstart built for a fast first call, consistent errors that tell you how to fix the problem, and an API key setup that's easy to run locally.
-
-- **AI access:** an MCP server on top of the API, so an AI assistant like Claude can build pizzas through it, with errors written so an AI caller can fix its own requests.
+- **AI access:** an MCP server whose tools call the API, so an AI assistant like Claude can build pizzas through it. Each tool and input is described for an AI caller, and errors tell the AI how to fix its own requests.
 
 ## Quickstart
 
