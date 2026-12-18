@@ -1,5 +1,8 @@
+from typing import Annotated
+
 import httpx
 from mcp.server import MCPServer
+from pydantic import Field
 
 mcp = MCPServer("pizza")
 
@@ -38,21 +41,43 @@ def list_toppings() -> str:
 
 
 @mcp.tool()
-def build_pizza(size: str, crust: str, toppings: list[str] | None = None) -> str:
+def build_pizza(
+    size: Annotated[str, Field(description='The size id: "small", "medium" or "large".')],
+    crust: Annotated[
+        str,
+        Field(description='The crust id: "thin", "hand-tossed", "pan", "stuffed" or "deep-dish".'),
+    ],
+    toppings: Annotated[
+        list[str] | None,
+        Field(
+            description=(
+                'Up to 3 topping ids from list_toppings, e.g. ["pepperoni", "onions"]. '
+                "To double a topping, list it twice (each counts toward the 3). "
+                "Leave it out or send an empty list for a plain cheese pizza."
+            )
+        ),
+    ] = None,
+) -> str:
     """Build a pizza in the Pizza Builder API. Returns the new pizza with its
-    id, a fun name and the total price. If something isn't valid, returns an
-    error with a `fix` that says what to change.
-
-    Args:
-        size: The size id: "small", "medium" or "large".
-        crust: The crust id: "thin", "hand-tossed", "pan", "stuffed" or "deep-dish".
-        toppings: Up to 3 topping ids from list_toppings, e.g. ["pepperoni", "onions"].
-            To double a topping, list it twice (each counts toward the 3).
-            Leave it out or send an empty list for a plain cheese pizza.
-    """
+    id, a fun name and the total price. Save the id to look the pizza up later
+    with get_pizza. If something isn't valid, returns an error with a `fix`
+    that says what to change."""
     return call_api(
         "POST", "/pizzas", {"size": size, "crust": crust, "toppings": toppings or []}
     )
+
+
+@mcp.tool()
+def get_pizza(
+    id: Annotated[
+        str,
+        Field(description='The pizza id returned by build_pizza, e.g. "pz_rvy1f7".'),
+    ],
+) -> str:
+    """Look up a pizza built earlier with build_pizza: its name, size, crust,
+    toppings and total price. Note: pizzas are cleared when the Pizza Builder
+    service restarts. If no pizza has that id, returns an error with a `fix`."""
+    return call_api("GET", f"/pizzas/{id}")
 
 
 if __name__ == "__main__":
