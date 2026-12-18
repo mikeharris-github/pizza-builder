@@ -10,7 +10,7 @@ I'm a product manager with years of experience working on API platforms, develop
 - **Governance:** the spec is linted against a set of rules, including one that every API must define authentication.
 - **Developer experience:** a quickstart built for a fast first call, consistent errors that tell you how to fix the problem, and an API key setup that's easy to run locally.
 
-Next up: an MCP tool on top of the API, so an AI assistant like Claude can build pizzas through it.
+- **AI access:** an MCP server on top of the API, so an AI assistant like Claude can build pizzas through it, with errors written so an AI caller can fix its own requests.
 
 ## Quickstart
 
@@ -113,12 +113,72 @@ pizza.api-keys=local-dev-key
 
 To use your own keys, list them separated by commas, or set the `PIZZA_API_KEYS` environment variable, which overrides the file. If you host your own copy, set real keys in your host's settings and never commit them to the repo.
 
+## Use it from an AI assistant (MCP server)
+
+The `mcp-server/` folder has an MCP server that lets an AI assistant like Claude use the API. MCP (Model Context Protocol) is a standard way for AI apps to connect to tools. You ask in plain language ("build me a large deep dish with sausage"), and Claude picks the right tool and fills in the inputs.
+
+```
+You → Claude → MCP server (pizza_server.py) → Pizza Builder API → back up the chain
+```
+
+The MCP server doesn't hold any business rules. It passes requests to the API, so an AI caller gets the same rules and the same `fix` messages as a developer calling the API directly.
+
+### Tools
+
+| Tool | What it does | API call |
+|---|---|---|
+| `list_toppings` | List toppings, their categories and prices | `GET /toppings` |
+| `build_pizza` | Build a pizza from a size, a crust and up to 3 toppings | `POST /pizzas` |
+| `get_pizza` | Look up a pizza you built, by its id | `GET /pizzas/{id}` |
+
+Each tool and each input has a description written for an AI caller, since that's all the AI sees when it decides what to call and what to send.
+
+### Setup (Claude desktop app on a Mac)
+
+**You need:** the service running (see [Quickstart](#quickstart)) and [uv](https://docs.astral.sh/uv/), a Python tool runner. Check with `uv --version`.
+
+**1. Add the server to the Claude app's config.** The file is `~/Library/Application Support/Claude/claude_desktop_config.json`. Add a `pizza` entry under `mcpServers`, with the full path to `pizza_server.py` on your computer:
+
+```json
+{
+  "mcpServers": {
+    "pizza": {
+      "command": "uv",
+      "args": [
+        "run", "--frozen",
+        "--with", "mcp[cli]==2.3.0",
+        "--with", "httpx",
+        "mcp", "run",
+        "/full/path/to/pizza-builder/mcp-server/pizza_server.py"
+      ]
+    }
+  }
+}
+```
+
+If the file already has other servers, add `pizza` next to them, with a comma between entries. If the app can't find `uv`, use its full path (find it with `which uv`). Quit the app before editing, since it also writes to this file.
+
+**2. Restart the Claude app** (quit and reopen). It starts the server and reads its list of tools.
+
+**3. Try it.** Ask Claude: "What toppings can I put on a pizza?" or "Build me a medium thin crust with double pepperoni."
+
+### When something goes wrong
+
+- **The service isn't running:** the tools return a clear message saying the API can't be reached and how to start it, instead of a generic error.
+- **The request breaks a rule** (like 4 toppings): the API's error, including its `fix`, goes straight back to the AI, so it can correct the request itself.
+- **A pizza can't be found:** pizzas are cleared when the service restarts, so ids from before a restart no longer work.
+
+### Before hosting this for others
+
+Right now the MCP server runs only on your own computer. Before putting it in front of real users, it would need safeguards: confirming an order before placing it, a key or sign-in for each customer instead of one shared demo key, rate limits, and safe retries so a repeated request doesn't create two pizzas.
+
 ## Project layout
 
 ```
 openapi.yaml       The API contract (OpenAPI 3.0)
 .spectral.yaml     Lint rules for the spec
 service/           The Spring Boot service that implements the API
+mcp-server/        The MCP server that lets an AI assistant use the API
 ```
 
 Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
