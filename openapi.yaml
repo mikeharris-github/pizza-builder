@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Pizza Builder API
-  version: 0.1.0
+  version: 0.2.0
   description: Build a pizza by picking a size, a crust and toppings.
   contact:
     name: Mike Harris
@@ -108,16 +108,17 @@ paths:
                   name: Onions
                   category: veggie
                   price: 1.00
-  /pizzas:
+  /quotes:
     post:
-      summary: Build a pizza
+      summary: Get a quote for a pizza
       description: >-
-        Builds a pizza from a size, a crust and up to 3 toppings, and returns it
-        with an ID, a name and its total price. Get valid values from
+        Prices a pizza from a size, a crust and up to 3 toppings. Nothing is
+        ordered yet. The quote is valid for 15 minutes and can be used once.
+        To order it, send its id to POST /orders. Get valid values from
         GET /sizes, GET /crusts and GET /toppings.
-      operationId: createPizza
+      operationId: createQuote
       tags:
-        - Pizzas
+        - Quotes
       requestBody:
         required: true
         content:
@@ -130,18 +131,19 @@ paths:
               toppings: [pepperoni, jalapenos]
       responses:
         '201':
-          description: The pizza was built.
+          description: The quote was created. Nothing has been ordered.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Pizza'
+                $ref: '#/components/schemas/Quote'
               example:
-                id: pz_8f3k2m
+                id: qt_8f3k2m
                 name: The Spicy Pan
                 size: large
                 crust: pan
                 toppings: [pepperoni, jalapenos]
                 price: 16.50
+                expiresAt: '2026-12-19T19:45:00Z'
         '400':
           description: Something in the request isn't valid. The error says what and how to fix it.
           content:
@@ -173,46 +175,132 @@ paths:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
                 fix: Send your key in the x-api-key header.
-  /pizzas/{id}:
+  /quotes/{id}:
     get:
-      summary: Look up a pizza
-      description: Returns a pizza you built earlier, using the id from POST /pizzas.
-      operationId: getPizza
+      summary: Look up a quote
+      description: Returns a quote you created earlier, using the id from POST /quotes.
+      operationId: getQuote
       tags:
-        - Pizzas
+        - Quotes
       parameters:
         - name: id
           in: path
           required: true
-          description: The pizza's id, returned when you built it.
+          description: The quote's id, returned by POST /quotes.
           schema:
             type: string
-          example: pz_8f3k2m
+          example: qt_8f3k2m
       responses:
         '200':
-          description: The pizza.
+          description: The quote.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Pizza'
+                $ref: '#/components/schemas/Quote'
               example:
-                id: pz_8f3k2m
+                id: qt_8f3k2m
                 name: The Spicy Pan
                 size: large
                 crust: pan
                 toppings: [pepperoni, jalapenos]
                 price: 16.50
+                expiresAt: '2026-12-19T19:45:00Z'
         '404':
-          description: No pizza has that id.
+          description: No quote has that id.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                code: pizza_not_found
-                message: We couldn't find a pizza with id "pz_0000".
+                code: quote_not_found
+                message: We couldn't find a quote with id "qt_0000".
                 field: id
-                fix: Check the id returned by POST /pizzas.
+                fix: Check the id returned by POST /quotes.
+        '401':
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: invalid_api_key
+                message: We couldn't find a valid API key on this request.
+                fix: Send your key in the x-api-key header.
+  /orders:
+    post:
+      summary: Place an order
+      description: >-
+        Orders the pizza in a quote. This is the only call that commits money.
+        The quote must exist, be less than 15 minutes old and not already be
+        ordered. If it has expired, get a new quote with POST /quotes.
+      operationId: createOrder
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+            example:
+              quoteId: qt_8f3k2m
+      responses:
+        '201':
+          description: The order was placed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: ord_4h7p1x
+                quoteId: qt_8f3k2m
+                name: The Spicy Pan
+                price: 16.50
+                status: placed
+                placedAt: '2026-12-19T19:32:10Z'
+        '400':
+          description: The request has no quote id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: missing_quote_id
+                message: Send the id of the quote you want to order.
+                field: quoteId
+                fix: Get a quote with POST /quotes, then send its id as quoteId.
+        '404':
+          description: No quote has that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: quote_not_found
+                message: We couldn't find a quote with id "qt_0000".
+                field: quoteId
+                fix: Check the id returned by POST /quotes.
+        '409':
+          description: The quote can't be ordered because it expired or was already used.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                quoteExpired:
+                  summary: The quote is more than 15 minutes old
+                  value:
+                    code: quote_expired
+                    message: Quote "qt_8f3k2m" expired at 19:45 UTC.
+                    field: quoteId
+                    fix: Get a new quote with POST /quotes. Prices may have changed.
+                quoteAlreadyUsed:
+                  summary: The quote was already ordered
+                  value:
+                    code: quote_already_used
+                    message: Quote "qt_8f3k2m" was already ordered as ord_4h7p1x.
+                    field: quoteId
+                    fix: Look up order ord_4h7p1x instead of ordering again, or get a new quote.
         '401':
           description: The API key is missing or not valid.
           content:
@@ -306,14 +394,14 @@ components:
           items:
             type: string
           example: [pepperoni, jalapenos]
-    Pizza:
+    Quote:
       type: object
-      required: [id, name, size, crust, toppings, price]
+      required: [id, name, size, crust, toppings, price, expiresAt]
       properties:
         id:
           type: string
-          description: Use this to look the pizza up later.
-          example: pz_8f3k2m
+          description: Send this to POST /orders to order the pizza.
+          example: qt_8f3k2m
         name:
           type: string
           description: A fun name for your pizza.
@@ -333,6 +421,47 @@ components:
           type: number
           description: Total in US dollars (size + crust + toppings).
           example: 16.50
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the quote stops being valid (15 minutes after it was created).
+          example: '2026-12-19T19:45:00Z'
+    OrderRequest:
+      type: object
+      required: [quoteId]
+      properties:
+        quoteId:
+          type: string
+          description: The id of a quote from POST /quotes that hasn't expired or been ordered.
+          example: qt_8f3k2m
+    Order:
+      type: object
+      required: [id, quoteId, name, price, status, placedAt]
+      properties:
+        id:
+          type: string
+          description: The order's id.
+          example: ord_4h7p1x
+        quoteId:
+          type: string
+          description: The quote this order came from.
+          example: qt_8f3k2m
+        name:
+          type: string
+          example: The Spicy Pan
+        price:
+          type: number
+          description: What was charged, in US dollars. Always the quoted price.
+          example: 16.50
+        status:
+          type: string
+          enum: [placed]
+          description: The order's status. Only "placed" for now.
+          example: placed
+        placedAt:
+          type: string
+          format: date-time
+          example: '2026-12-19T19:32:10Z'
     Error:
       type: object
       required: [code, message]
@@ -356,5 +485,7 @@ components:
 tags:
   - name: Options
     description: The sizes, crusts and toppings you can choose from
-  - name: Pizzas
-    description: Build pizzas and look them up
+  - name: Quotes
+    description: Price a pizza without ordering it
+  - name: Orders
+    description: Order a pizza from a quote
