@@ -300,7 +300,57 @@ paths:
                     code: quote_already_used
                     message: Quote "qt_8f3k2m" was already ordered as ord_4h7p1x.
                     field: quoteId
-                    fix: Look up order ord_4h7p1x instead of ordering again, or get a new quote.
+                    fix: Look up the order with GET /orders/ord_4h7p1x instead of ordering again, or get a new quote.
+        '401':
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: invalid_api_key
+                message: We couldn't find a valid API key on this request.
+                fix: Send your key in the x-api-key header.
+  /orders/{id}:
+    get:
+      summary: Look up an order
+      description: Returns an order you placed earlier, using the id from POST /orders.
+      operationId: getOrder
+      tags:
+        - Orders
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The order's id, returned by POST /orders.
+          schema:
+            type: string
+          example: ord_4h7p1x
+      responses:
+        '200':
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                id: ord_4h7p1x
+                quoteId: qt_8f3k2m
+                name: The Spicy Pan
+                price: 16.50
+                status: placed
+                placedAt: '2026-12-19T19:32:10Z'
+        '404':
+          description: No order has that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: order_not_found
+                message: We couldn't find an order with id "ord_0000".
+                field: id
+                fix: Check the id returned by POST /orders.
         '401':
           description: The API key is missing or not valid.
           content:

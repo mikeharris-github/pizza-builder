@@ -82,12 +82,23 @@ public class OrderService {
         return order;
     }
 
+    // Looks up an order placed earlier. Unknown id -> 404 order_not_found.
+    public Order findById(String id) {
+        Order order = orders.get(id);
+        if (order == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, new ApiError(
+                    "order_not_found", "We couldn't find an order with id \"" + id + "\".", "id",
+                    "Check the id returned by POST /orders. Orders are cleared when the service restarts."));
+        }
+        return order;
+    }
+
     private ApiException alreadyUsed(String quoteId, String orderId) {
         return new ApiException(HttpStatus.CONFLICT, new ApiError(
                 "quote_already_used",
                 "Quote \"" + quoteId + "\" was already ordered as " + orderId + ".",
                 "quoteId",
-                "Look up order " + orderId + " instead of ordering again, or get a new quote."));
+                "Look up the order with GET /orders/" + orderId + " instead of ordering again, or get a new quote."));
     }
 
     // Makes an id like "ord_4h7p1x".
