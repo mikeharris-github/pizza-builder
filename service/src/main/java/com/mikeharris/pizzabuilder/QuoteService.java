@@ -2,34 +2,44 @@ package com.mikeharris.pizzabuilder;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-// SERVICE LAYER (the kitchen): the business logic for building a pizza.
-// Checks the order against the rules, adds up the price, names the pizza and saves it.
+// SERVICE LAYER (the kitchen): the business logic for quoting a pizza.
+// Checks the request against the rules, adds up the price, names the pizza and saves
+// the quote. Nothing is ordered here: that happens later, from the quote's id.
 @Service
-public class PizzaService {
+public class QuoteService {
 
     static final int MAX_TOPPINGS = 3;
 
     private final MenuRepository menu;
 
-    // Built pizzas, kept in memory for now. They disappear when the service stops.
-    // GET /pizzas/{id} will read from here.
-    private final Map<String, Pizza> pizzas = new ConcurrentHashMap<>();
+    // Quotes, kept in memory for now. They disappear when the service stops.
+    // GET /quotes/{id} reads from here.
+    private final Map<String, Quote> quotes = new ConcurrentHashMap<>();
+
+    // How long a quote stays valid. Set by pizza.quote-ttl in application.properties
+    // (15 minutes). Shorten it there to test what happens when a quote expires.
+    private final Duration quoteTtl;
 
     private final SecureRandom random = new SecureRandom();
 
-    public PizzaService(MenuRepository menu) {
+    public QuoteService(MenuRepository menu, @Value("${pizza.quote-ttl:15m}") Duration quoteTtl) {
         this.menu = menu;
+        this.quoteTtl = quoteTtl;
     }
 
-    public Pizza build(PizzaRequest request) {
+    public Quote create(PizzaRequest request) {
         // Rule 1: size is required and must be on the menu.
         if (request.size() == null || request.size().isBlank()) {
             throw badRequest("missing_size", "A pizza needs a size.", "size",
@@ -74,21 +84,30 @@ public class PizzaService {
             price = price.add(topping.price());
         }
 
-        Pizza pizza = new Pizza(newId(), nameFor(crust, toppings), size.id(), crust.id(),
-                List.copyOf(toppingIds), price);
-        pizzas.put(pizza.id(), pizza);
-        return pizza;
+        // The clock starts now. Seconds are enough, so we drop the fractions.
+        Instant expiresAt = Instant.now().plus(quoteTtl).truncatedTo(ChronoUnit.SECONDS);
+
+        Quote quote = new Quote(newId(), nameFor(crust, toppings), size.id(), crust.id(),
+                List.copyOf(toppingIds), price, expiresAt);
+        quotes.put(quote.id(), quote);
+        return quote;
     }
 
-    // Looks up a pizza built earlier. Unknown id -> 404 pizza_not_found.
-    public Pizza findById(String id) {
-        Pizza pizza = pizzas.get(id);
-        if (pizza == null) {
+    // Looks up a quote without throwing an error, so OrderService can decide
+    // what to say when it's missing. Optional means "a quote, or nothing".
+    public java.util.Optional<Quote> find(String id) {
+        return java.util.Optional.ofNullable(quotes.get(id));
+    }
+
+    // Looks up a quote made earlier. Unknown id -> 404 quote_not_found.
+    public Quote findById(String id) {
+        Quote quote = quotes.get(id);
+        if (quote == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, new ApiError(
-                    "pizza_not_found", "We couldn't find a pizza with id \"" + id + "\".", "id",
-                    "Check the id returned by POST /pizzas. Pizzas are cleared when the service restarts."));
+                    "quote_not_found", "We couldn't find a quote with id \"" + id + "\".", "id",
+                    "Check the id returned by POST /quotes. Quotes are cleared when the service restarts."));
         }
-        return pizza;
+        return quote;
     }
 
     // Gives each pizza a fun name, like "The Spicy Pan" or "The Garden Deep Dish".
@@ -116,10 +135,10 @@ public class PizzaService {
         return "The " + style + " " + crustWord;
     }
 
-    // Makes an id like "pz_8f3k2m".
+    // Makes an id like "qt_8f3k2m".
     private String newId() {
         String chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-        StringBuilder id = new StringBuilder("pz_");
+        StringBuilder id = new StringBuilder("qt_");
         for (int i = 0; i < 6; i++) {
             id.append(chars.charAt(random.nextInt(chars.length())));
         }
