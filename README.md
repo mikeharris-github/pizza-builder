@@ -2,7 +2,7 @@
 
 [![Lint API spec](https://github.com/mikeharris-github/pizza-builder/actions/workflows/lint-spec.yml/badge.svg)](https://github.com/mikeharris-github/pizza-builder/actions/workflows/lint-spec.yml)
 
-A small API for building pizzas: pick a size, a crust and up to 3 toppings, and get back your pizza with a name and a price.
+A small API for ordering pizzas: pick a size, a crust and up to 3 toppings, get a price, then place the order. It's a learning project, so no real pizzas or payments are involved.
 
 ## Why I built this
 
@@ -11,7 +11,8 @@ I'm a product manager with years of experience working on API platforms, develop
 - **Spec first:** the OpenAPI contract was written and reviewed before any code.
 - **Governance:** the spec is linted against a set of rules, including one that every API must define authentication.
 - **Developer experience:** a quickstart built for a fast first call, consistent errors that tell you how to fix the problem, and an API key setup that's easy to run locally.
-- **AI access:** an MCP server whose tools call the API, so an AI assistant like Claude can build pizzas through it. Each tool and input is described for an AI caller, and errors tell the AI how to fix its own requests.
+- **AI access:** an MCP server whose tools call the API, so an AI assistant like Claude can quote and order pizzas through it. Each tool and input is described for an AI caller, and errors tell the AI how to fix its own requests.
+- **AI safeguards:** getting a price and placing an order are separate steps, so a person can see the price before an AI commits any money.
 
 ## Quickstart
 
@@ -38,29 +39,54 @@ curl http://localhost:8080/sizes -H "x-api-key: local-dev-key"
 
 If it works, you'll see three sizes (small, medium and large) as JSON. `local-dev-key` is a demo key for running the service on your own computer (see [API keys](#api-keys)).
 
-**3. Build a pizza**
+**3. Get a quote**
 
-Now send a POST request with your order: a large pan pizza with pepperoni and jalapeños.
+Now ask for a price on a large pan pizza with pepperoni and jalapeños. Nothing is ordered yet.
 
 ```
-curl -X POST http://localhost:8080/pizzas \
+curl -X POST http://localhost:8080/quotes \
   -H "x-api-key: local-dev-key" \
   -H "Content-Type: application/json" \
   -d '{"size": "large", "crust": "pan", "toppings": ["pepperoni", "jalapenos"]}'
 ```
 
-If everything works, the service sends back your pizza with an id, a name and the total price. Your `id` will be different.
+The service sends back a quote with an id, a name, the total price and when the quote expires. Your `id` and times will be different.
 
 ```json
 {
-  "id": "pz_8f3k2m",
+  "id": "qt_8f3k2m",
   "name": "The Spicy Pan",
   "size": "large",
   "crust": "pan",
   "toppings": ["pepperoni", "jalapenos"],
-  "price": 16.50
+  "price": 16.50,
+  "expiresAt": "2026-12-19T19:45:00Z"
 }
 ```
+
+**4. Place the order**
+
+Send the quote's id within 15 minutes. Replace `qt_8f3k2m` with the id you got back.
+
+```
+curl -X POST http://localhost:8080/orders \
+  -H "x-api-key: local-dev-key" \
+  -H "Content-Type: application/json" \
+  -d '{"quoteId": "qt_8f3k2m"}'
+```
+
+```json
+{
+  "id": "ord_4h7p1x",
+  "quoteId": "qt_8f3k2m",
+  "name": "The Spicy Pan",
+  "price": 16.50,
+  "status": "placed",
+  "placedAt": "2026-12-19T19:32:10Z"
+}
+```
+
+Run the same order again and you'll get a `quote_already_used` error, because each quote can only be ordered once.
 
 ## Endpoints
 
@@ -69,19 +95,28 @@ If everything works, the service sends back your pizza with an id, a name and th
 | GET | `/sizes` | List pizza sizes and their base prices |
 | GET | `/crusts` | List crusts and what each adds to the price |
 | GET | `/toppings` | List toppings, their categories and prices |
-| POST | `/pizzas` | Build a pizza |
-| GET | `/pizzas/{id}` | Look up a pizza you built |
+| POST | `/quotes` | Get a price for a pizza (nothing is ordered) |
+| GET | `/quotes/{id}` | Look up a quote |
+| POST | `/orders` | Order the pizza in a quote |
+| GET | `/orders/{id}` | Look up an order |
 
 The full contract is in [`openapi.yaml`](openapi.yaml).
 
-### Rules for building a pizza
+### Rules for quoting a pizza
 
 - `size` and `crust` are required. Use the `id` values from `GET /sizes` and `GET /crusts`.
 - `toppings` is optional, up to 3. For a plain cheese pizza, send no toppings: leave `toppings` out or send an empty list `[]`.
 - To double a topping, list it twice. Each one counts toward the 3.
 - Price = the size's base price + the crust's extra price + each topping's price.
 
-Pizzas are stored in memory, so they're cleared when the service restarts.
+### Rules for ordering
+
+- You can only order from a quote. There's no call that orders a pizza in one step.
+- A quote expires after 15 minutes. To change that, set `pizza.quote-ttl` in `application.properties`.
+- Each quote can be ordered once, so repeating an order request can't create a second order.
+- The price charged is always the quoted price. The caller sends only the quote's id, never a price.
+
+Quotes and orders are stored in memory, so they're cleared when the service restarts.
 
 ## Errors
 
@@ -98,9 +133,10 @@ Every error has the same shape, so you can handle them all the same way:
 
 | Status | Codes |
 |---|---|
-| 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `invalid_json` |
+| 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `missing_quote_id`, `invalid_json` |
 | 401 | `invalid_api_key` |
-| 404 | `pizza_not_found` |
+| 404 | `quote_not_found`, `order_not_found` |
+| 409 | `quote_expired`, `quote_already_used` |
 
 ## API keys
 
@@ -116,7 +152,7 @@ To use your own keys, list them separated by commas, or set the `PIZZA_API_KEYS`
 
 ## Use it from an AI assistant (MCP server)
 
-The `mcp-server/` folder has an MCP server that lets an AI assistant like Claude use the API. MCP (Model Context Protocol) is a standard way for AI apps to connect to tools. You ask in plain language ("build me a large deep dish with sausage"), and Claude picks the right tool and fills in the inputs.
+The `mcp-server/` folder has an MCP server that lets an AI assistant like Claude use the API. MCP (Model Context Protocol) is a standard way for AI apps to connect to tools. You ask in plain language ("how much is a large deep dish with sausage?"), and Claude picks the right tool and fills in the inputs.
 
 ```
 You → Claude → MCP server (pizza_server.py) → Pizza Builder API → back up the chain
@@ -131,10 +167,26 @@ The MCP server doesn't hold any business rules. It passes requests to the API, s
 | `list_sizes` | List pizza sizes and their base prices | `GET /sizes` |
 | `list_crusts` | List crusts and what each adds to the price | `GET /crusts` |
 | `list_toppings` | List toppings, their categories and prices | `GET /toppings` |
-| `build_pizza` | Build a pizza from a size, a crust and up to 3 toppings | `POST /pizzas` |
-| `get_pizza` | Look up a pizza you built, by its id | `GET /pizzas/{id}` |
+| `quote_pizza` | Get a price for a pizza. Nothing is ordered | `POST /quotes` |
+| `get_quote` | Look up a quote by its id | `GET /quotes/{id}` |
+| `place_order` | Order the pizza in a quote, after the user says yes | `POST /orders` |
+| `get_order` | Look up an order by its id | `GET /orders/{id}` |
 
 Each tool and each input has a description written for an AI caller, since that's all the AI sees when it decides what to call and what to send.
+
+### Quote first, then order
+
+If an AI can spend money, the person should see the price first. An order takes two steps:
+
+1. **You ask for a pizza.** The AI calls `quote_pizza` and shows you the pizza, the price and when the quote expires.
+2. **You say yes.** The AI calls `place_order` with that quote's id.
+
+There are two kinds of safeguards behind this:
+
+- **Guidance for the AI:** the `place_order` description tells the AI to wait for a clear yes, and each tool has a hint saying whether it only looks things up or commits money. The AI app can use those hints to decide when to ask you first. An AI could still ignore guidance.
+- **Rules in the API:** an order needs a real quote that hasn't expired or been used, and the price comes from the quote. The API enforces these no matter what the AI does.
+
+The API can't tell whether a person actually said yes. That step depends on the AI and the app you use it in.
 
 ### Setup (Claude desktop app on a Mac)
 
@@ -163,17 +215,18 @@ If the file already has other servers, add `pizza` next to them, with a comma be
 
 **2. Restart the Claude app** (quit and reopen). It starts the server and reads its list of tools.
 
-**3. Try it.** Ask Claude: "What toppings can I put on a pizza?" or "Build me a medium thin crust with double pepperoni."
+**3. Try it.** Ask Claude: "What toppings can I put on a pizza?" or "Order me a large pan pizza with pepperoni and jalapeños." For the order, Claude should show you the price and wait for your yes.
 
 ### When something goes wrong
 
 - **The service isn't running:** the tools return a clear message saying the API can't be reached and how to start it, instead of a generic error.
 - **The request breaks a rule** (like 4 toppings): the API's error, including its `fix`, goes straight back to the AI, so it can correct the request itself.
-- **A pizza can't be found:** pizzas are cleared when the service restarts, so ids from before a restart no longer work.
+- **A quote expired:** the AI gets a new quote and should ask you again, since the price may have changed.
+- **A quote or order can't be found:** both are cleared when the service restarts, so ids from before a restart no longer work.
 
 ### Before hosting this for others
 
-Right now the MCP server runs only on your own computer. Before putting it in front of real users, it would need safeguards: confirming an order before placing it, a key or sign-in for each customer instead of one shared demo key, rate limits, and safe retries so a repeated request doesn't create two pizzas.
+Right now the MCP server runs only on your own computer. Before putting it in front of real users, it would need more safeguards: a sign-in for each customer instead of one shared demo key, permissions that separate reading the menu from placing orders, and rate and spending limits.
 
 ## Project layout
 
@@ -187,7 +240,8 @@ mcp-server/        The MCP server that lets an AI assistant use the API
 Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 
 - **Controllers** (`*Controller.java`) handle the web part: which URL, what comes in, what goes out.
-- **`PizzaService`** holds the business logic: the rules, the price math and the pizza names.
+- **`QuoteService`** checks the pizza rules, adds up the price and names the pizza.
+- **`OrderService`** places orders and enforces the quote rules: single use, not expired.
 - **`MenuRepository`** holds the menu data in one place.
 - **`ApiKeyInterceptor`** checks the API key before any controller runs.
 
