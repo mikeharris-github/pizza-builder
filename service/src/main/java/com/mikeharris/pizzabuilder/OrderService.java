@@ -82,6 +82,11 @@ public class OrderService {
         return order;
     }
 
+    // Was this quote ordered? QuoteExpiryChecker asks, so it can skip those quotes.
+    public boolean isOrdered(String quoteId) {
+        return usedQuotes.containsKey(quoteId);
+    }
+
     // Looks up an order placed earlier. Unknown id -> 404 order_not_found.
     public Order findById(String id) {
         Order order = orders.get(id);

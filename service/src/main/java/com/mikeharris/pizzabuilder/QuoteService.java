@@ -99,6 +99,12 @@ public class QuoteService {
         return java.util.Optional.ofNullable(quotes.get(id));
     }
 
+    // Every quote past its expiry time, ordered or not. QuoteExpiryChecker uses this.
+    public List<Quote> findExpired() {
+        Instant now = Instant.now();
+        return quotes.values().stream().filter(q -> now.isAfter(q.expiresAt())).toList();
+    }
+
     // Looks up a quote made earlier. Unknown id -> 404 quote_not_found.
     public Quote findById(String id) {
         Quote quote = quotes.get(id);
