@@ -139,6 +139,36 @@ Every error has the same shape, so you can handle them all the same way:
 | 405 | `method_not_allowed` |
 | 409 | `quote_expired`, `quote_already_used` |
 
+## Webhooks
+
+The service can tell your app when a quote expires, so your app doesn't have to keep checking. When a quote passes its expiry time without being ordered, the service sends a POST to your URL:
+
+```json
+{
+  "id": "evt_3f2a9c...",
+  "type": "quote.expired",
+  "created": "2026-12-21T17:55:30Z",
+  "data": {
+    "quoteId": "qt_8f3k2m",
+    "name": "The Spicy Pan",
+    "price": 16.50,
+    "expiresAt": "2026-12-21T17:55:00Z"
+  }
+}
+```
+
+Answer with any 2xx status to say you received it. The service checks for expired quotes once a minute, so the event can arrive up to about a minute after the quote expires.
+
+**Try it:** get a free test URL from [webhook.site](https://webhook.site), then start the service with that URL and a 1-minute expiry:
+
+```
+PIZZA_QUOTE_TTL=1m PIZZA_WEBHOOK_URL="your-test-url" mvn spring-boot:run
+```
+
+Get a quote, don't order it, and watch the event arrive. Webhooks are off unless you set a URL.
+
+**Not built yet:** signed events (so you can check they're genuine), retries when your app is down, and a way for developers to register their own URLs.
+
 ## API keys
 
 Every request needs a key in the `x-api-key` header. Keys go in a header, not the URL, because URLs end up in browser history and server logs.
@@ -243,6 +273,7 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **Controllers** (`*Controller.java`) handle the web part: which URL, what comes in, what goes out.
 - **`QuoteService`** checks the pizza rules, adds up the price and names the pizza.
 - **`OrderService`** places orders and enforces the quote rules: single use, not expired.
+- **`QuoteExpiryChecker`** checks for expired quotes once a minute and sends the `quote.expired` webhook.
 - **`MenuRepository`** holds the menu data in one place.
 - **`ApiKeyInterceptor`** checks the API key before any controller runs.
 
