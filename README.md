@@ -135,7 +135,8 @@ Every error has the same shape, so you can handle them all the same way:
 |---|---|
 | 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `missing_quote_id`, `invalid_json` |
 | 401 | `invalid_api_key` |
-| 404 | `quote_not_found`, `order_not_found` |
+| 404 | `quote_not_found`, `order_not_found`, `unknown_path` |
+| 405 | `method_not_allowed` |
 | 409 | `quote_expired`, `quote_already_used` |
 
 ## API keys

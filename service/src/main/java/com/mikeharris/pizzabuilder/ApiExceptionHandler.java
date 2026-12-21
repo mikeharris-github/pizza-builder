@@ -3,8 +3,12 @@ package com.mikeharris.pizzabuilder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 // Catches errors from any controller and turns them into our ApiError JSON,
 // so every endpoint sends errors in the same shape.
@@ -25,5 +29,30 @@ public class ApiExceptionHandler {
                 "We couldn't read the request body as JSON.",
                 null,
                 "Send a JSON body like {\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}."));
+    }
+
+    // The URL doesn't match any endpoint, e.g. the old /pizzas. -> 404 unknown_path
+    // Without this, Spring sends its own error, which has no code or fix.
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleUnknownPath(NoResourceFoundException e, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError(
+                "unknown_path",
+                "This API has no endpoint at \"" + request.getRequestURI() + "\".",
+                null,
+                "Check the URL. The endpoints are /sizes, /crusts, /toppings, /quotes and /orders."));
+    }
+
+    // The URL is right but the method is wrong, e.g. GET /orders. -> 405 method_not_allowed
+    // e.getHeaders() adds the standard Allow header, which lists the methods that work.
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> handleWrongMethod(HttpRequestMethodNotSupportedException e,
+                                                      HttpServletRequest request) {
+        String[] supported = e.getSupportedMethods();
+        String methods = supported == null ? "a different method" : String.join(" or ", supported);
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).headers(e.getHeaders()).body(new ApiError(
+                "method_not_allowed",
+                request.getRequestURI() + " doesn't accept " + e.getMethod() + " requests.",
+                null,
+                "Use " + methods + " for this URL."));
     }
 }
