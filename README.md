@@ -115,6 +115,7 @@ The full contract is in [`openapi.yaml`](openapi.yaml).
 - You can only order from a quote. There's no call that orders a pizza in one step.
 - A quote expires after 15 minutes. To change that, set `pizza.quote-ttl` in `application.properties`.
 - Each quote can be ordered once, so repeating an order request can't create a second order.
+- If a quote was already ordered, ordering it again always returns `quote_already_used`, even after the quote's 15 minutes are up. The error includes the id of the existing order.
 - The price charged is always the quoted price. The caller sends only the quote's id, never a price.
 
 Quotes and orders are stored in memory, so they're cleared when the service restarts.
