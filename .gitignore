@@ -5,6 +5,9 @@
 target/
 *.class
 
+# The local database: it holds API keys and emails, so it never goes to GitHub
+service/data/
+
 # Editor settings
 .vscode/
 .idea/

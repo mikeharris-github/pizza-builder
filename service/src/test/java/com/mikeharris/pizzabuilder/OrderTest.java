@@ -15,7 +15,11 @@ import com.jayway.jsonpath.JsonPath;
 
 // Starts the whole service inside the test and sends it requests, the way curl does.
 // It doesn't use port 8080, so it can run while the real service is running.
-@SpringBootTest(properties = "pizza.api-keys=test-key")
+// The "mem" database lives only in memory, so tests never touch your saved keys.
+@SpringBootTest(properties = {
+        "pizza.api-keys=test-key",
+        "spring.datasource.url=jdbc:h2:mem:test"
+})
 @AutoConfigureMockMvc
 class OrderTest {
 

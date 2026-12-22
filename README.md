@@ -202,7 +202,9 @@ Now make a call with it. Replace `pb_test_EXAMPLE` with the whole key you got ba
 curl http://localhost:8080/sizes -H "x-api-key: pb_test_EXAMPLE"
 ```
 
-Signing up again with the same email gives you a second key. Keys from sign-up are stored in memory, so they stop working when the service restarts.
+Signing up again with the same email gives you a second key. Keys from sign-up are saved in a small database file (H2) in `service/data/`, so they keep working after a restart. That folder is never committed. To start over, stop the service and delete it.
+
+Keys are saved as plain text, which is fine for a local demo. A hosted version should save only a hash (a scrambled, one-way version) of each key.
 
 **Not built yet:** email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
 
@@ -311,7 +313,7 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`QuoteExpiryChecker`** checks for expired quotes once a minute and sends the `quote.expired` webhook.
 - **`MenuRepository`** holds the menu data in one place.
 - **`DeveloperService`** signs up developers and creates their sandbox keys.
-- **`ApiKeyStore`** holds every key the service accepts.
+- **`ApiKeyStore`** checks and saves API keys. Sign-up keys go in the database; its table is defined in `service/src/main/resources/schema.sql`.
 - **`ApiKeyInterceptor`** checks the API key before any controller runs, except for sign-up and the sign-up page.
 
 ## Linting the spec

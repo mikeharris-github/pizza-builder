@@ -437,7 +437,7 @@ components:
           example: dev@example.com
         apiKey:
           type: string
-          description: Your sandbox key. It starts with pb_test_ and works until the service restarts.
+          description: Your sandbox key. It starts with pb_test_ and keeps working after the service restarts.
           example: pb_test_EXAMPLE
     Size:
       type: object
