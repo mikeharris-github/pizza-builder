@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Pizza Builder API
-  version: 0.2.0
+  version: 0.3.0
   description: Build a pizza by picking a size, a crust and toppings.
   contact:
     name: Mike Harris
@@ -10,6 +10,56 @@ servers:
 security:
   - ApiKeyAuth: []
 paths:
+  /developers:
+    post:
+      summary: Sign up and get a sandbox key
+      description: >-
+        Creates a sandbox API key you can use right away. This is the only
+        endpoint that doesn't need a key, because it's where you get your
+        first one. Demo only: use a made-up email, not a real one.
+      operationId: createDeveloper
+      security: []
+      tags:
+        - Developers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeveloperRequest'
+            example:
+              email: dev@example.com
+      responses:
+        '201':
+          description: The key was created and works right away.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Developer'
+              example:
+                email: dev@example.com
+                apiKey: pb_test_EXAMPLE
+        '400':
+          description: The email is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missingEmail:
+                  summary: No email
+                  value:
+                    code: missing_email
+                    message: We need an email to create your key.
+                    field: email
+                    fix: Add an email, like dev@example.com.
+                invalidEmail:
+                  summary: Not an email address
+                  value:
+                    code: invalid_email
+                    message: That doesn't look like an email address.
+                    field: email
+                    fix: Use the format name@example.com.
   /sizes:
     get:
       summary: List pizza sizes
@@ -174,7 +224,7 @@ paths:
               example:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
-                fix: Send your key in the x-api-key header.
+                fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
   /quotes/{id}:
     get:
       summary: Look up a quote
@@ -225,7 +275,7 @@ paths:
               example:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
-                fix: Send your key in the x-api-key header.
+                fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
   /orders:
     post:
       summary: Place an order
@@ -310,7 +360,7 @@ paths:
               example:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
-                fix: Send your key in the x-api-key header.
+                fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
   /orders/{id}:
     get:
       summary: Look up an order
@@ -360,15 +410,35 @@ paths:
               example:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
-                fix: Send your key in the x-api-key header.
+                fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
 components:
   securitySchemes:
     ApiKeyAuth:
       type: apiKey
       in: header
       name: x-api-key
-      description: Your Pizza Builder API key. Send it in the x-api-key header on every request.
+      description: Your Pizza Builder API key. Get one from POST /developers, then send it in the x-api-key header on every other request.
   schemas:
+    DeveloperRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          description: A made-up email for this demo. Don't enter a real one.
+          example: dev@example.com
+    Developer:
+      type: object
+      required: [email, apiKey]
+      properties:
+        email:
+          type: string
+          description: The email you signed up with.
+          example: dev@example.com
+        apiKey:
+          type: string
+          description: Your sandbox key. It starts with pb_test_ and works until the service restarts.
+          example: pb_test_EXAMPLE
     Size:
       type: object
       required: [id, name, diameterInches, basePrice]
@@ -533,6 +603,8 @@ components:
           description: What to do next.
           example: Remove at least 1 topping and try again.
 tags:
+  - name: Developers
+    description: Sign up and get an API key
   - name: Options
     description: The sizes, crusts and toppings you can choose from
   - name: Quotes

@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-// Tells Spring to run ApiKeyInterceptor in front of every endpoint.
+// Tells Spring to run ApiKeyInterceptor in front of every endpoint except sign-up.
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
@@ -18,6 +18,8 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(apiKeyInterceptor)
                 .addPathPatterns("/**")      // every endpoint
-                .excludePathPatterns("/error"); // Spring's built-in error page
+                .excludePathPatterns(
+                        "/error",        // Spring's built-in error page
+                        "/developers");  // sign-up: you don't have a key yet
     }
 }

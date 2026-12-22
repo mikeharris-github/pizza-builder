@@ -23,12 +23,16 @@ public class ApiExceptionHandler {
 
     // The request body was missing or wasn't valid JSON.
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException e) {
+    public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException e,
+                                                  HttpServletRequest request) {
+        String example = request.getRequestURI().equals("/developers")
+                ? "{\"email\": \"dev@example.com\"}"
+                : "{\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError(
                 "invalid_json",
                 "We couldn't read the request body as JSON.",
                 null,
-                "Send a JSON body like {\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}."));
+                "Send a JSON body like " + example + "."));
     }
 
     // The URL doesn't match any endpoint, e.g. the old /pizzas. -> 404 unknown_path
@@ -39,7 +43,7 @@ public class ApiExceptionHandler {
                 "unknown_path",
                 "This API has no endpoint at \"" + request.getRequestURI() + "\".",
                 null,
-                "Check the URL. The endpoints are /sizes, /crusts, /toppings, /quotes and /orders."));
+                "Check the URL. The endpoints are /developers, /sizes, /crusts, /toppings, /quotes and /orders."));
     }
 
     // The URL is right but the method is wrong, e.g. GET /orders. -> 405 method_not_allowed
