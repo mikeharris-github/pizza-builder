@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get a sandbox key | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    input, button { font-size: 16px; padding: 8px 12px; }
+    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Get your sandbox key</h1>
+  <p>Demo only: use a made-up email, like dev@example.com.</p>
+
+  <!-- PART 1: sign up -->
+  <form id="signup-form" novalidate>
+    <label for="email">Email</label><br>
+    <input id="email" type="email" autocomplete="off">
+    <button type="submit">Get my key</button>
+  </form>
+  <p id="signup-error" class="error" role="alert"></p>
+
+  <!-- PART 2: hidden until the developer has a key -->
+  <section id="key-section" hidden>
+    <h2>Your sandbox key</h2>
+    <pre id="key"></pre>
+    <button id="copy-key" type="button">Copy key</button>
+
+    <h2>Option 1: test it here</h2>
+    <p>Sends a real request to <code>GET /sizes</code> with your key.</p>
+    <button id="test-key" type="button">Test my key</button>
+    <p id="test-message" role="status"></p>
+    <pre id="test-response" hidden></pre>
+
+    <h2>Option 2: test it from Terminal</h2>
+    <p>The same request as a command. Your key is already in it.</p>
+    <pre id="curl"></pre>
+    <button id="copy-curl" type="button">Copy command</button>
+  </section>
+
+  <script>
+    // The key lives only in this variable. Refresh the page and it's gone.
+    let apiKey = "";
+
+    const find = (id) => document.getElementById(id);
+
+    // Our API's errors say what went wrong and how to fix it, so show both.
+    const explain = (error) => [error.message, error.fix].filter(Boolean).join(" ");
+    const NO_ANSWER = "We couldn't reach the service. Is it still running?";
+
+    // SIGN UP: send the email to POST /developers and get a key back.
+    find("signup-form").addEventListener("submit", async (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      find("signup-error").textContent = "";
+      try {
+        const response = await fetch("/developers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: find("email").value })
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          find("signup-error").textContent = explain(body);
+          return;
+        }
+        apiKey = body.apiKey;
+        find("key").textContent = apiKey;
+        find("curl").textContent =
+          `curl ${window.location.origin}/sizes -H "x-api-key: ${apiKey}"`;
+        find("test-message").textContent = "";
+        find("test-response").hidden = true;
+        find("key-section").hidden = false;
+      } catch (problem) {
+        find("signup-error").textContent = NO_ANSWER;
+      }
+    });
+
+    // OPTION 1: call GET /sizes with the key in the x-api-key header.
+    find("test-key").addEventListener("click", async () => {
+      find("test-response").hidden = true;
+      try {
+        const response = await fetch("/sizes", { headers: { "x-api-key": apiKey } });
+        const body = await response.json();
+        find("test-message").textContent = response.ok
+          ? `Your key works (${response.status}). Here's what came back:`
+          : `That didn't work (${response.status}). ${explain(body)}`;
+        find("test-response").textContent = JSON.stringify(body, null, 2);
+        find("test-response").hidden = false;
+      } catch (problem) {
+        find("test-message").textContent = NO_ANSWER;
+      }
+    });
+
+    // COPY BUTTONS: put the text on the clipboard and say so.
+    const copyFrom = (buttonId, textId) => {
+      const button = find(buttonId);
+      const label = button.textContent;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(find(textId).textContent);
+          button.textContent = "Copied";
+        } catch (problem) {
+          button.textContent = "Select the text to copy it";
+        }
+        setTimeout(() => { button.textContent = label; }, 1500);
+      });
+    };
+    copyFrom("copy-key", "key");
+    copyFrom("copy-curl", "curl");
+  </script>
+</body>
+</html>

@@ -176,7 +176,9 @@ Every request needs a key in the `x-api-key` header, except the one that gets yo
 
 ### Get your own key
 
-Send an email address to `POST /developers`. This is a demo, so use a made-up one, not a real one.
+**From the sign-up page:** start the service, then open `http://localhost:8080/signup.html` and enter an email. This is a demo, so use a made-up one, not a real one. You'll get a sandbox key and two ways to test it: a button on the page, or a curl command with your key already filled in.
+
+**From the API:** the page calls `POST /developers`, and you can call it yourself.
 
 ```
 curl -X POST http://localhost:8080/developers \
@@ -201,7 +203,7 @@ curl http://localhost:8080/sizes -H "x-api-key: pb_test_EXAMPLE"
 
 Signing up again with the same email gives you a second key. Keys from sign-up are stored in memory, so they stop working when the service restarts.
 
-**Not built yet:** a sign-up page, email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
+**Not built yet:** email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
 
 ### Set keys yourself
 
@@ -309,7 +311,7 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`MenuRepository`** holds the menu data in one place.
 - **`DeveloperService`** signs up developers and creates their sandbox keys.
 - **`ApiKeyStore`** holds every key the service accepts.
-- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for sign-up.
+- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for sign-up and the sign-up page.
 
 ## Linting the spec
 
