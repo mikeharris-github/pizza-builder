@@ -37,7 +37,7 @@ Open a second terminal window and run this request to list the pizza sizes:
 curl http://localhost:8080/sizes -H "x-api-key: local-dev-key"
 ```
 
-If it works, you'll see three sizes (small, medium and large) as JSON. `local-dev-key` is a demo key for running the service on your own computer (see [API keys](#api-keys)).
+If it works, you'll see three sizes (small, medium and large) as JSON. `local-dev-key` is a demo key for running the service on your own computer. You can also [get your own key](#api-keys).
 
 **3. Get a quote**
 
@@ -92,6 +92,7 @@ Run the same order again and you'll get a `quote_already_used` error, because ea
 
 | Method | Path | What it does |
 |---|---|---|
+| POST | `/developers` | Sign up and get a sandbox key (no key needed) |
 | GET | `/sizes` | List pizza sizes and their base prices |
 | GET | `/crusts` | List crusts and what each adds to the price |
 | GET | `/toppings` | List toppings, their categories and prices |
@@ -133,7 +134,7 @@ Every error has the same shape, so you can handle them all the same way:
 
 | Status | Codes |
 |---|---|
-| 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `missing_quote_id`, `invalid_json` |
+| 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `missing_quote_id`, `missing_email`, `invalid_email`, `invalid_json` |
 | 401 | `invalid_api_key` |
 | 404 | `quote_not_found`, `order_not_found`, `unknown_path` |
 | 405 | `method_not_allowed` |
@@ -171,9 +172,40 @@ Get a quote, don't order it, and watch the event arrive. Webhooks are off unless
 
 ## API keys
 
-Every request needs a key in the `x-api-key` header. Keys go in a header, not the URL, because URLs end up in browser history and server logs.
+Every request needs a key in the `x-api-key` header, except the one that gets you a key. Keys go in a header, not the URL, because URLs end up in browser history and server logs.
 
-The keys the service accepts are set in `service/src/main/resources/application.properties`:
+### Get your own key
+
+Send an email address to `POST /developers`. This is a demo, so use a made-up one, not a real one.
+
+```
+curl -X POST http://localhost:8080/developers \
+  -H "Content-Type: application/json" \
+  -d '{"email": "dev@example.com"}'
+```
+
+You'll get back a sandbox key that works right away. Yours will be different.
+
+```json
+{
+  "email": "dev@example.com",
+  "apiKey": "pb_test_EXAMPLE"
+}
+```
+
+Now make a call with it. Replace `pb_test_EXAMPLE` with the whole key you got back.
+
+```
+curl http://localhost:8080/sizes -H "x-api-key: pb_test_EXAMPLE"
+```
+
+Signing up again with the same email gives you a second key. Keys from sign-up are stored in memory, so they stop working when the service restarts.
+
+**Not built yet:** a sign-up page, email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
+
+### Set keys yourself
+
+The service also accepts the keys listed in `service/src/main/resources/application.properties`:
 
 ```
 pizza.api-keys=local-dev-key
@@ -275,7 +307,9 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`OrderService`** places orders and enforces the quote rules: single use, not expired.
 - **`QuoteExpiryChecker`** checks for expired quotes once a minute and sends the `quote.expired` webhook.
 - **`MenuRepository`** holds the menu data in one place.
-- **`ApiKeyInterceptor`** checks the API key before any controller runs.
+- **`DeveloperService`** signs up developers and creates their sandbox keys.
+- **`ApiKeyStore`** holds every key the service accepts.
+- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for sign-up.
 
 ## Linting the spec
 
