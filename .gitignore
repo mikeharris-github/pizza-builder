@@ -5,7 +5,7 @@
 target/
 *.class
 
-# The local database: it holds API keys and emails, so it never goes to GitHub
+# The local database: it holds key hashes and emails, so it never goes to GitHub
 service/data/
 
 # Editor settings

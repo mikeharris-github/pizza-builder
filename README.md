@@ -204,7 +204,7 @@ curl http://localhost:8080/sizes -H "x-api-key: pb_test_EXAMPLE"
 
 Signing up again with the same email gives you a second key. Keys from sign-up are saved in a small database file (H2) in `service/data/`, so they keep working after a restart. That folder is never committed. To start over, stop the service and delete it.
 
-Keys are saved as plain text, which is fine for a local demo. A hosted version should save only a hash (a scrambled, one-way version) of each key.
+The database saves only a hash of each key (a scrambled, one-way version), so a stolen copy of it has no working keys. That also means the service can't show you a key again, so copy it when you sign up. If you lose it, sign up again for a new one.
 
 **Not built yet:** email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
 
