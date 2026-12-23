@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get a production key | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    input, button { font-size: 16px; padding: 8px 12px; }
+    .notice { border: 2px solid #b26a00; padding: 12px 16px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Get a production key</h1>
+  <p id="error" class="error" role="alert"></p>
+
+  <!-- Hidden until the service says who is signed in -->
+  <section id="content" hidden>
+    <p class="notice"><strong>Demo only: don't enter real information.</strong> Make everything up.</p>
+    <p>Before you go live, we need to check who you are. Your sandbox key keeps working the whole time.</p>
+
+    <h2>What to expect</h2>
+    <ol>
+      <li><strong>Tell us who you are.</strong> About 2 minutes. You'll need a name, date of birth, home address and Social Security number, all made up.</li>
+      <li><strong>We check your details.</strong> In this demo, it happens right away.</li>
+      <li><strong>You get a result.</strong> You're approved, we need one more thing, or we couldn't verify you. If we need something, we'll tell you exactly what to fix.</li>
+      <li><strong>Go live.</strong> Once you're approved, you get your production key.</li>
+    </ol>
+
+    <!-- Individuals are checked with KYC, businesses with KYB. People using the page don't need those terms. -->
+    <fieldset>
+      <legend>Who will use this key?</legend>
+      <label><input type="radio" name="account-type" value="individual"> Just me (an individual)</label><br>
+      <label><input type="radio" name="account-type" value="business"> My business</label>
+    </fieldset>
+    <p id="business-note" role="status"></p>
+
+    <form id="verify-form" novalidate hidden>
+      <h2>Verify your identity</h2>
+      <p>Tell us about you, the person signing up. Not your business, and not your customers.</p>
+      <p><label for="name">Full name</label><br>
+        <input id="name" type="text" autocomplete="off" placeholder="Pat Pepperoni"></p>
+      <p><label for="birth-date">Date of birth</label><br>
+        <input id="birth-date" type="date" autocomplete="off"></p>
+      <p><label for="address">Home address (not your real one)</label><br>
+        <input id="address" type="text" autocomplete="off" placeholder="123 Fake Street"></p>
+      <p><label for="id-number">Fake Social Security number</label><br>
+        <input id="id-number" type="text" autocomplete="off" placeholder="000-12-0000" aria-describedby="id-hint"><br>
+        <small id="id-hint">Never enter a real one. Start with 000, because real numbers never do.</small></p>
+      <button type="submit">Submit</button>
+    </form>
+    <p id="form-error" class="error" role="alert"></p>
+    <p id="form-message" role="status"></p>
+  </section>
+
+  <p><a href="/dashboard.html">Back to dashboard</a></p>
+
+  <script>
+    const find = (id) => document.getElementById(id);
+
+    // Only signed-in people can use this page. /my-keys already checks the session cookie,
+    // so we ask it, the same way the dashboard does.
+    const checkSignedIn = async () => {
+      try {
+        const response = await fetch("/my-keys");
+        if (response.status === 401) {
+          window.location.replace("/signin.html"); // not signed in
+          return;
+        }
+        if (!response.ok) {
+          find("error").textContent = "We couldn't load this page. Please try again.";
+          return;
+        }
+        find("content").hidden = false;
+      } catch (problem) {
+        find("error").textContent = "We couldn't load this page. Is the service still running?";
+      }
+    };
+    checkSignedIn();
+
+    // The answer decides what we ask for. Only the individual path is built so far.
+    for (const choice of document.querySelectorAll('input[name="account-type"]')) {
+      choice.addEventListener("change", () => {
+        const individual = choice.value === "individual";
+        find("verify-form").hidden = !individual;
+        find("business-note").textContent = individual ? "" : "Business verification isn't built yet. Choose \"Just me\" to try the demo.";
+        find("form-error").textContent = "";
+        find("form-message").textContent = "";
+      });
+    }
+
+    // The boxes that must be filled in, with the name we use in the error message.
+    const required = [
+      ["name", "full name"],
+      ["birth-date", "date of birth"],
+      ["address", "address"],
+      ["id-number", "fake Social Security number"]
+    ];
+
+    // SUBMIT: for now this only checks that nothing is empty. Nothing is sent or saved yet.
+    // Next piece: send the form to the service, which makes the decision.
+    find("verify-form").addEventListener("submit", (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      find("form-error").textContent = "";
+      find("form-message").textContent = "";
+      const empty = required.find(([id]) => find(id).value.trim() === "");
+      if (empty) {
+        find("form-error").textContent = `Enter your ${empty[1]}.`;
+        find(empty[0]).focus();
+        return;
+      }
+      find("form-message").textContent = "The form is complete. Nothing was sent: the decision step comes next.";
+    });
+  </script>
+</body>
+</html>
