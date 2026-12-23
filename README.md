@@ -6,11 +6,12 @@ A small API for ordering pizzas: pick a size, a crust and up to 3 toppings, get 
 
 ## Why I built this
 
-I'm a product manager with years of experience working on API platforms, developer portals and developer tools. I built Pizza Builder to work through every step myself, end to end: designing and building an API, then building an MCP server with tools that use it, so AI agents can work with the API as well as developers writing code.
+I'm a product manager who works on platforms and technical tools. I used to manage an API developer portal, where other teams built the APIs. I built Pizza Builder to work through every step myself, end to end: designing and building an API, a developer portal where people can sign up and get keys, and an MCP server so AI agents can use the API too.
 
+- **Developer experience:** a quickstart built for a fast first call, consistent errors that tell you how to fix the problem, and an API key setup that's easy to run locally.
+- **Developer onboarding:** a small developer portal that takes you from sign-up to a sandbox key, an identity check (simulated) and a production key.
 - **Spec first:** the OpenAPI contract was written and reviewed before any code.
 - **Governance:** the spec is linted against a set of rules, including one that every API must define authentication.
-- **Developer experience:** a quickstart built for a fast first call, consistent errors that tell you how to fix the problem, and an API key setup that's easy to run locally.
 - **AI access:** an MCP server whose tools call the API, so an AI assistant like Claude can quote and order pizzas through it. Each tool and input is described for an AI caller, and errors tell the AI how to fix its own requests.
 - **AI safeguards:** getting a price and placing an order are separate steps, so a person can see the price before an AI commits any money.
 
@@ -212,7 +213,7 @@ The database saves a hash of each key (a scrambled, one-way version) and its las
 
 Once you've signed up, open `http://localhost:8080/signin.html` and enter the same email. There's no password: the service makes a one-time link that works for 10 minutes. This demo doesn't send emails, so look for the link in the Terminal window running the service, then open it in your browser.
 
-You'll land on a dashboard that lists your keys by their last four characters and the date you made them. You stay signed in for 7 days, or until you click **Sign out**.
+You'll land on a dashboard that lists your keys by their last four characters and the date you made them, and shows where you stand with getting a production key. You stay signed in for 7 days, or until you click **Sign out**.
 
 - **A key is for code, a session is for a person.** Your code sends an API key with each request. The dashboard uses a session cookie, so it never needs your key.
 - **The page never says whose keys it wants.** The service works that out from the session, so one developer can't ask for another's keys.
@@ -220,6 +221,28 @@ You'll land on a dashboard that lists your keys by their last four characters an
 - **Signing out ends the session in the database,** not just in your browser, so a copied cookie stops working too.
 
 **Before hosting this for others:** send the link by email and stop writing it to the log, because anyone who has the link can sign in.
+
+### Get a production key
+
+A real platform often checks who you are before you go live, especially if money or personal data is involved. A pizza API doesn't need that. I built it to work through how it should feel for a developer.
+
+**The check is simulated, so never enter real information.** Sign in, choose **Get a production key** on the dashboard, then **Just me**. Make up everything on the form. The fake Social Security number decides the result:
+
+| Number | Result |
+|---|---|
+| `000-12-0000` | Approved. You can create a production key. |
+| `000-12-2222` | We need one more thing. Fix the number and submit again. You get 3 tries in total. |
+| `000-12-1111` | We couldn't verify you. Your sandbox key still works. |
+
+Production keys start with `pb_prod_` and are shown once, like sandbox keys. To try another result, choose **Start over**, which is there only for the demo.
+
+- **You can build before you're verified.** Your sandbox key works right away and keeps working, whatever the result.
+- **You know what to expect.** The page lists the steps before you start, and the dashboard always shows your status and what to do next.
+- **"Needs info" is a pause, not a rejection.** You fix the one thing that's wrong, even if you leave and come back later.
+- **Your answers are never saved.** The database keeps only the result and the number of tries. Any number that doesn't start with 000 is turned away, because real ones never do.
+- **The rule lives in the service, not only on the page.** Calling the endpoint directly won't get you a production key unless you're approved.
+
+**Not built yet:** verification for businesses, and separate data for sandbox and production. Right now both kinds of keys reach the same API. A real version would also send people to a verification company's own page, so the service never handles their details.
 
 ### Set keys yourself
 
@@ -327,9 +350,11 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`MenuRepository`** holds the menu data in one place.
 - **`DeveloperService`** signs up developers and creates their sandbox keys.
 - **`ApiKeyStore`** checks and saves API keys. Sign-up keys go in the database; its table is defined in `service/src/main/resources/schema.sql`.
+- **`VerificationService`** makes the simulated identity decision and counts tries. **`VerificationStore`** saves only the result.
+- **`ProductionKeyService`** creates production keys, but only for people who've been approved.
 - **`SignInService`** makes one-time sign-in links, starts sessions and ends them.
 - **`SignInCodeStore`** and **`SessionStore`** save sign-in codes and sessions in the database, as hashes.
-- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for the sign-up, sign-in and dashboard pages and the endpoints they use.
+- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for the developer portal's pages and the endpoints they use.
 
 ## Linting the spec
 
