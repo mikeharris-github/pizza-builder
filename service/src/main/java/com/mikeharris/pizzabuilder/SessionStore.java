@@ -3,6 +3,7 @@ package com.mikeharris.pizzabuilder;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -26,6 +27,14 @@ public class SessionStore {
         database.sql("INSERT INTO sessions (session_hash, email, expires_at) VALUES (?, ?, ?)")
                 .params(Hashing.hash(sessionId), email, forDatabase(expiresAt))
                 .update();
+    }
+
+    // Whose session is this? Gives back nothing if it's unknown or has expired.
+    public Optional<String> findEmail(String sessionId) {
+        return database.sql("SELECT email FROM sessions WHERE session_hash = ? AND expires_at > ?")
+                .params(Hashing.hash(sessionId), forDatabase(Instant.now()))
+                .query(String.class)
+                .optional();
     }
 
     // The same moment in time, in the form the database accepts.

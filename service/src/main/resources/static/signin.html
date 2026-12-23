@@ -29,11 +29,9 @@
   <script>
     const find = (id) => document.getElementById(id);
 
-    // Opening a sign-in link brings you back here with the result in the address.
+    // A sign-in link that didn't work brings you back here, with the result in the address.
     const result = new URLSearchParams(window.location.search).get("result");
-    if (result === "signed-in") {
-      find("signin-message").textContent = "You're signed in. The dashboard comes next.";
-    } else if (result === "link-failed") {
+    if (result === "link-failed") {
       find("signin-error").textContent = "That link has expired or was already used. Enter your email to get a new one.";
     }
 

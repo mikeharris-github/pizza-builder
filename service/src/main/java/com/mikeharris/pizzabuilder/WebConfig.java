@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-// Tells Spring to run ApiKeyInterceptor in front of everything except the sign-up and sign-in pages
+// Tells Spring to run ApiKeyInterceptor in front of everything except the portal's pages
 // and the endpoints they use.
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -25,6 +25,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/signup.html",  // the sign-up page, for the same reason
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link
-                        "/signin.html"); // the sign-in page
+                        "/signin.html",  // the sign-in page
+                        "/my-keys",      // the dashboard's data: checks the session cookie instead
+                        "/dashboard.html"); // the dashboard page (it holds no data itself)
     }
 }

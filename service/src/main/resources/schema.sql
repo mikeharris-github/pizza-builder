@@ -6,6 +6,9 @@ CREATE TABLE IF NOT EXISTS api_keys (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL    -- filled in automatically
 );
 
+-- Added after the first keys were made, so those older keys have nothing here.
+ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS last_four VARCHAR(4);
+
 -- One-time codes from sign-in links. Each one works for a few minutes.
 CREATE TABLE IF NOT EXISTS sign_in_codes (
     code_hash  CHAR(64) PRIMARY KEY,                           -- the code's hash, never the code itself

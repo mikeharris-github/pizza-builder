@@ -1,6 +1,9 @@
 package com.mikeharris.pizzabuilder;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -28,11 +31,12 @@ public class ApiKeyStore {
         }
     }
 
-    // Saves a new row with the key's hash. Each ? is filled in with a value from params, in order.
+    // Saves a new row with the key's hash, plus its last four characters so the dashboard can
+    // show which key is which. Each ? is filled in with a value from params, in order.
     // The database treats those values only as data, so nobody can sneak SQL in through the email box.
     public void add(String key, String email) {
-        database.sql("INSERT INTO api_keys (key_hash, email) VALUES (?, ?)")
-                .params(Hashing.hash(key), email)
+        database.sql("INSERT INTO api_keys (key_hash, email, last_four) VALUES (?, ?, ?)")
+                .params(Hashing.hash(key), email, key.substring(key.length() - 4))
                 .update();
     }
 
@@ -50,6 +54,17 @@ public class ApiKeyStore {
                 .query(Integer.class)
                 .single();
         return matches > 0;
+    }
+
+    // One developer's keys for the dashboard, newest first.
+    public List<KeySummary> findByEmail(String email) {
+        return database.sql("SELECT last_four, created_at FROM api_keys WHERE LOWER(email) = LOWER(?) "
+                        + "ORDER BY created_at DESC")
+                .param(email)
+                .query((row, number) -> new KeySummary(
+                        row.getString("last_four"),
+                        row.getObject("created_at", LocalDateTime.class).truncatedTo(ChronoUnit.SECONDS)))
+                .list();
     }
 
     // Has anyone signed up with this email? LOWER makes Dev@Example.com match dev@example.com.

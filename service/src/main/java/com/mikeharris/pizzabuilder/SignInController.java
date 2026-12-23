@@ -42,15 +42,15 @@ public class SignInController {
                 "If that email has an account, a sign-in link is on its way."));
     }
 
-    // Opening the link from step 3. Either way, we send the browser on to the sign-in page,
-    // which shows the result. That also takes the code out of the address bar.
+    // Opening the link. A good one goes to the dashboard; a bad one goes back to the sign-in page.
+    // Moving to another page also takes the code out of the address bar.
     @GetMapping("/sign-in")
     public ResponseEntity<Void> openLink(@RequestParam(defaultValue = "") String code) {
         Optional<String> sessionId = signInService.openLink(code);
         if (sessionId.isEmpty()) {
             return goTo("/signin.html?result=link-failed").build();
         }
-        return goTo("/signin.html?result=signed-in")
+        return goTo("/dashboard.html")
                 .header(HttpHeaders.SET_COOKIE, sessionCookie(sessionId.get()).toString())
                 .build();
     }

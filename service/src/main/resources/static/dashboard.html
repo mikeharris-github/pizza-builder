@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    th, td { text-align: left; padding: 6px 24px 6px 0; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Dashboard</h1>
+  <p id="error" class="error" role="alert"></p>
+
+  <!-- Hidden until the service says who is signed in -->
+  <section id="content" hidden>
+    <p>Signed in as <strong id="email"></strong></p>
+    <h2>Your sandbox keys</h2>
+    <table>
+      <thead><tr><th>Key</th><th>Created</th></tr></thead>
+      <tbody id="keys"></tbody>
+    </table>
+    <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new key</a></p>
+  </section>
+
+  <script>
+    const find = (id) => document.getElementById(id);
+
+    // Ask the service for this person's keys. There's no key or email in this request:
+    // the browser adds the session cookie by itself.
+    const loadDashboard = async () => {
+      try {
+        const response = await fetch("/my-keys");
+        if (response.status === 401) {
+          window.location.replace("/signin.html"); // not signed in
+          return;
+        }
+        const body = await response.json();
+        if (!response.ok) {
+          find("error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          return;
+        }
+        find("email").textContent = body.email;
+        for (const key of body.keys) {
+          const row = find("keys").insertRow();
+          row.insertCell().textContent = key.lastFour ? `pb_test_…${key.lastFour}` : "Older key";
+          row.insertCell().textContent = new Date(key.createdAt)
+            .toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+        }
+        find("content").hidden = false;
+      } catch (problem) {
+        find("error").textContent = "We couldn't load your dashboard. Is the service still running?";
+      }
+    };
+    loadDashboard();
+  </script>
+</body>
+</html>
