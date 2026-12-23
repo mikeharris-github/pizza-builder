@@ -5,3 +5,10 @@ CREATE TABLE IF NOT EXISTS api_keys (
     email      VARCHAR(320) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL    -- filled in automatically
 );
+
+-- One-time codes from sign-in links. Each one works for a few minutes.
+CREATE TABLE IF NOT EXISTS sign_in_codes (
+    code_hash  CHAR(64) PRIMARY KEY,                           -- the code's hash, never the code itself
+    email      VARCHAR(320) NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL
+);

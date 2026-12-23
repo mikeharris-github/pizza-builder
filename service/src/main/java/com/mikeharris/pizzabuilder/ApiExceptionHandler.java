@@ -25,7 +25,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException e,
                                                   HttpServletRequest request) {
-        String example = request.getRequestURI().equals("/developers")
+        String path = request.getRequestURI();
+        String example = path.equals("/developers") || path.equals("/sign-in-links")
                 ? "{\"email\": \"dev@example.com\"}"
                 : "{\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}";
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError(

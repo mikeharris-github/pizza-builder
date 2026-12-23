@@ -3,7 +3,6 @@ package com.mikeharris.pizzabuilder;
 import java.security.SecureRandom;
 import java.util.Base64;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 // SERVICE LAYER: signs up a developer and makes their sandbox key.
@@ -21,17 +20,7 @@ public class DeveloperService {
     }
 
     public Developer signUp(DeveloperRequest request) {
-        if (request.email() == null || request.email().isBlank()) {
-            throw badEmail("missing_email", "We need an email to create your key.",
-                    "Add an email, like dev@example.com.");
-        }
-        String email = request.email().trim();
-        // A simple check: something, an @, then something with a dot in it.
-        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            throw badEmail("invalid_email", "That doesn't look like an email address.",
-                    "Use the format name@example.com.");
-        }
-
+        String email = EmailCheck.clean(request.email(), "We need an email to create your key.");
         String key = newSandboxKey();
         apiKeys.add(key, email);
         return new Developer(email, key);
@@ -42,9 +31,5 @@ public class DeveloperService {
         byte[] bytes = new byte[24];
         random.nextBytes(bytes);
         return SANDBOX_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private ApiException badEmail(String code, String message, String fix) {
-        return new ApiException(HttpStatus.BAD_REQUEST, new ApiError(code, message, "email", fix));
     }
 }

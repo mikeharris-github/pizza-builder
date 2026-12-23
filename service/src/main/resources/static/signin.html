@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    input, button { font-size: 16px; padding: 8px 12px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Sign in</h1>
+  <p>Enter the email you signed up with. You'll get a one-time link, so there's no password.</p>
+
+  <form id="signin-form" novalidate>
+    <label for="email">Email</label><br>
+    <input id="email" type="email" autocomplete="off">
+    <button type="submit">Send my link</button>
+  </form>
+  <p id="signin-error" class="error" role="alert"></p>
+  <p id="signin-message" role="status"></p>
+  <p id="demo-note" hidden>Demo only: we don't send real emails yet. Look for the link in the Terminal window running the service.</p>
+
+  <p>No account yet? <a href="/signup.html">Get a sandbox key</a></p>
+
+  <script>
+    const find = (id) => document.getElementById(id);
+
+    // SIGN IN: send the email to POST /sign-in-links. The link never comes back to this page.
+    find("signin-form").addEventListener("submit", async (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      find("signin-error").textContent = "";
+      find("signin-message").textContent = "";
+      find("demo-note").hidden = true;
+      try {
+        const response = await fetch("/sign-in-links", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: find("email").value })
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          find("signin-error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          return;
+        }
+        find("signin-message").textContent = body.message;
+        find("demo-note").hidden = false;
+      } catch (problem) {
+        find("signin-error").textContent = "We couldn't reach the service. Is it still running?";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -7,7 +7,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// Checks the API key BEFORE any controller runs, on every endpoint except POST /developers.
+// Checks the API key BEFORE any controller runs, on every endpoint except the ones WebConfig leaves out.
 // Think of it as the host at the restaurant door: no valid key, no table.
 @Component
 public class ApiKeyInterceptor implements HandlerInterceptor {
