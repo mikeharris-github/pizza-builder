@@ -1,5 +1,6 @@
 package com.mikeharris.pizzabuilder;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -11,8 +12,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class VerificationStore {
 
-    // What we saved about someone: their latest result, and tries used so far.
-    public record Saved(String status, int tries) {}
+    // What we saved about someone: their latest result, tries used so far,
+    // whether they're verifying a person or a business, and which numbers need fixing.
+    public record Saved(String status, int tries, String accountType, List<String> needs) {}
 
     private final JdbcClient database;
 
@@ -21,16 +23,20 @@ public class VerificationStore {
     }
 
     public Optional<Saved> find(String email) {
-        return database.sql("SELECT status, tries FROM verifications WHERE email = ?")
+        return database.sql("SELECT status, tries, account_type, needs FROM verifications WHERE email = ?")
                 .param(sameCase(email))
-                .query((row, number) -> new Saved(row.getString("status"), row.getInt("tries")))
+                .query((row, number) -> new Saved(
+                        row.getString("status"), row.getInt("tries"),
+                        row.getString("account_type"), toList(row.getString("needs"))))
                 .optional();
     }
 
     // MERGE means: update this person's row, or add one if they don't have one yet.
-    public void save(String email, String status, int tries) {
-        database.sql("MERGE INTO verifications (email, status, tries) KEY (email) VALUES (?, ?, ?)")
-                .params(sameCase(email), status, tries)
+    public void save(String email, Saved result) {
+        database.sql("MERGE INTO verifications (email, status, tries, account_type, needs) KEY (email) "
+                        + "VALUES (?, ?, ?, ?, ?)")
+                .params(sameCase(email), result.status(), result.tries(), result.accountType(),
+                        String.join(",", result.needs()))
                 .update();
     }
 
@@ -39,6 +45,11 @@ public class VerificationStore {
         database.sql("DELETE FROM verifications WHERE email = ?")
                 .param(sameCase(email))
                 .update();
+    }
+
+    // The database holds the list as text, like "taxId,idNumber".
+    private List<String> toList(String needs) {
+        return needs.isEmpty() ? List.of() : List.of(needs.split(","));
     }
 
     // Dev@Example.com and dev@example.com are the same person.

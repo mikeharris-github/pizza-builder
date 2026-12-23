@@ -33,3 +33,9 @@ CREATE TABLE IF NOT EXISTS verifications (
 
 -- Which kind of key it is: sandbox or production. Keys made before this was added are all sandbox.
 ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS environment VARCHAR(10) DEFAULT 'sandbox' NOT NULL;
+
+-- Individual or business, and which numbers need fixing (like "taxId,idNumber").
+ALTER TABLE verifications ADD COLUMN IF NOT EXISTS account_type VARCHAR(10) DEFAULT 'individual' NOT NULL;
+ALTER TABLE verifications ADD COLUMN IF NOT EXISTS needs VARCHAR(50) DEFAULT '' NOT NULL;
+-- Anyone paused before this was added was fixing their own number.
+UPDATE verifications SET needs = 'idNumber' WHERE status = 'needs_info' AND needs = '';

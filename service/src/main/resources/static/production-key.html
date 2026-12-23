@@ -7,7 +7,7 @@
   <!-- Plain on purpose: real styling comes at the end of the project. -->
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    input, button { font-size: 16px; padding: 8px 12px; }
+    input, select, button { font-size: 16px; padding: 8px 12px; }
     .notice { border: 2px solid #b26a00; padding: 12px 16px; }
     pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .error { color: #b00020; }
@@ -27,7 +27,7 @@
 
     <h2>What to expect</h2>
     <ol>
-      <li><strong>Tell us who you are.</strong> About 2 minutes. You'll need a name, date of birth, home address and Social Security number, all made up.</li>
+      <li><strong>Tell us who you are.</strong> About 2 minutes. You'll need a name, date of birth, home address and Social Security number. For a business, you'll also need its name, address and tax ID, and the details are for its owner. Make all of it up.</li>
       <li><strong>We check your details.</strong> In this demo, it happens right away.</li>
       <li><strong>You get a result.</strong> You're approved, we need one more thing, or we couldn't verify you. If we need something, we'll tell you exactly what to fix.</li>
       <li><strong>Go live.</strong> Once you're approved, you get your production key.</li>
@@ -39,12 +39,42 @@
       <label><input type="radio" name="account-type" autocomplete="off" value="individual"> Just me (an individual)</label><br>
       <label><input type="radio" name="account-type" autocomplete="off" value="business"> My business</label>
     </fieldset>
-    <p id="business-note" role="status"></p>
     </div>
 
     <form id="verify-form" novalidate hidden>
       <h2 id="form-heading" tabindex="-1">Verify your identity</h2>
       <p id="form-intro">Tell us about you, the person signing up. Not your business, and not your customers.</p>
+
+      <!-- Only for businesses: is the business real? -->
+      <div id="business-part" hidden>
+        <h3 id="business-heading">About the business</h3>
+        <div id="business-answers">
+          <p><label for="business-name">Business name</label><br>
+            <input id="business-name" type="text" autocomplete="off" placeholder="Pat's Pizza LLC"></p>
+          <p><label for="business-address">Business address (not a real one)</label><br>
+            <input id="business-address" type="text" autocomplete="off" placeholder="456 Fake Avenue"></p>
+          <p><label for="role">Your role there</label><br>
+            <select id="role" autocomplete="off">
+              <option value="">Choose one</option>
+              <option value="owner">I'm an owner</option>
+              <option value="executive">I'm an executive, like a CEO or CFO</option>
+              <option value="employee">I work there, but I'm not an owner or executive</option>
+            </select></p>
+        </div>
+        <p id="tax-id-row"><label for="tax-id">Fake tax ID (EIN)</label><br>
+          <input id="tax-id" type="text" autocomplete="off" placeholder="00-0120000" aria-describedby="tax-hint"><br>
+          <small id="tax-hint">Never enter a real one. The number you pick decides the demo's result:<br>
+            00-0120000 approved, 00-0122222 needs info, 00-0121111 rejected.</small></p>
+      </div>
+
+      <!-- About one person: you, or the owner of the business -->
+      <div id="person-part">
+      <div id="owner-intro" hidden>
+        <h3>About the owner</h3>
+        <p>The main owner of the business, usually someone who owns 25% or more.</p>
+        <p><small>Demo shortcut: a real product would send the owner a private link to fill in this part themselves,
+          so you'd never handle their personal details.</small></p>
+      </div>
       <div id="other-answers">
       <p><label for="name">Full name</label><br>
         <input id="name" type="text" autocomplete="off" placeholder="Pat Pepperoni"></p>
@@ -53,10 +83,11 @@
       <p><label for="address">Home address (not your real one)</label><br>
         <input id="address" type="text" autocomplete="off" placeholder="123 Fake Street"></p>
       </div>
-      <p><label for="id-number">Fake Social Security number</label><br>
+      <p><label id="id-label" for="id-number">Fake Social Security number</label><br>
         <input id="id-number" type="text" autocomplete="off" placeholder="000-12-0000" aria-describedby="id-hint"><br>
         <small id="id-hint">Never enter a real one. The number you pick decides the demo's result:<br>
           000-12-0000 approved, 000-12-2222 needs info, 000-12-1111 rejected.</small></p>
+      </div>
       <button id="submit" type="submit">Submit</button>
     </form>
     <p id="form-error" class="error" role="alert"></p>
@@ -94,17 +125,27 @@
 
     // What to say for each final result.
     const RESULTS = {
-      approved: ["You're approved",
-        "You're verified and ready to go live."],
-      rejected: ["We couldn't verify you",
+      approved: (business) => ["You're approved",
+        business ? "Your business is verified and ready to go live." : "You're verified and ready to go live."],
+      rejected: (business) => [business ? "We couldn't verify your business" : "We couldn't verify you",
         "If you think this is a mistake, contact support and we'll take another look. "
         + "Your sandbox key still works, so you can keep building. (Demo only: there's no support team yet.)"]
+    };
+
+    // What needs fixing, in plain words.
+    const explainNeeds = (needs, business) => {
+      if (!business) return "The number you entered doesn't match your name.";
+      const problems = [];
+      if (needs.includes("taxId")) problems.push("The tax ID doesn't match the business name.");
+      if (needs.includes("idNumber")) problems.push("The owner's Social Security number doesn't match their name.");
+      return problems.join(" ");
     };
 
     // Shows the right screen for where someone stands. justSubmitted is true right after
     // they submit, so we move to the new heading for people using a screen reader.
     const show = (verification, justSubmitted) => {
-      const { status, triesLeft } = verification;
+      const { status, triesLeft, accountType, needs } = verification;
+      const business = accountType === "business";
       if (status === "not_started") return; // the page already shows the empty form
       find("intro").hidden = true;
       find("start-over-section").hidden = false;
@@ -113,16 +154,23 @@
         // A pause, not a rejection: ask only for the thing that needs fixing,
         // even if they left and came back.
         const tries = triesLeft === 1 ? "1 try" : `${triesLeft} tries`;
-        find("form-heading").textContent = "We need one more thing";
-        find("form-intro").textContent = "The number you entered doesn't match your name. "
-          + `Check it and submit again. You have ${tries} left. Your sandbox key still works.`;
+        find("form-heading").textContent = needs.length > 1 ? "We need two more things" : "We need one more thing";
+        find("form-intro").textContent = explainNeeds(needs, business)
+          + ` Check ${needs.length > 1 ? "both" : "it"} and submit again. You have ${tries} left. Your sandbox key still works.`;
+        find("business-part").hidden = !needs.includes("taxId");
+        find("business-answers").hidden = true;
+        find("person-part").hidden = !needs.includes("idNumber");
+        find("owner-intro").hidden = true;
         find("other-answers").hidden = true;
+        find("id-label").textContent = business
+          ? "The owner's fake Social Security number" : "Fake Social Security number";
+        find("business-heading").hidden = true;
         find("verify-form").hidden = false;
         if (justSubmitted) find("form-heading").focus();
         return;
       }
       find("verify-form").hidden = true;
-      [find("result-heading").textContent, find("result-text").textContent] = RESULTS[status];
+      [find("result-heading").textContent, find("result-text").textContent] = RESULTS[status](business);
       find("result").hidden = false;
       if (justSubmitted) find("result-heading").focus();
       if (status === "approved") {
@@ -167,34 +215,43 @@
     };
     loadPage();
 
-    // The answer decides what we ask for. Only the individual path is built so far.
+    // The answer decides what we ask for: a person, or a business and its owner.
     for (const choice of document.querySelectorAll('input[name="account-type"]')) {
       choice.addEventListener("change", () => {
-        const individual = choice.value === "individual";
-        find("verify-form").hidden = !individual;
-        find("business-note").textContent = individual ? "" : "Business verification isn't built yet. Choose \"Just me\" to try the demo.";
+        const business = choice.value === "business";
+        find("form-heading").textContent = business ? "Verify your business" : "Verify your identity";
+        find("form-intro").textContent = business
+          ? "We check two things: that the business is real, and who owns it."
+          : "Tell us about you, the person signing up. Not your business, and not your customers.";
+        find("business-part").hidden = !business;
+        find("owner-intro").hidden = !business;
+        find("verify-form").hidden = false;
         find("form-error").textContent = "";
       });
     }
 
     // The boxes that must be filled in, with the name we use in the error message.
+    // Boxes that are hidden right now are skipped.
     const required = [
+      ["business-name", "business name"],
+      ["business-address", "business address"],
+      ["role", "role at the business"],
+      ["tax-id", "fake tax ID"],
       ["name", "full name"],
       ["birth-date", "date of birth"],
-      ["address", "address"],
+      ["address", "home address"],
       ["id-number", "fake Social Security number"]
     ];
+    const isShown = (id) => find(id).offsetParent !== null;
 
     // SUBMIT: check that nothing is empty, then send the form to POST /verifications.
     // The service makes the decision and saves only the result, never these answers.
     find("verify-form").addEventListener("submit", async (event) => {
       event.preventDefault(); // stay on this page instead of reloading it
       find("form-error").textContent = "";
-      const onlyNumber = find("other-answers").hidden; // fixing just the number
-      const empty = required.find(([id]) =>
-        (id === "id-number" || !onlyNumber) && find(id).value.trim() === "");
+      const empty = required.find(([id]) => isShown(id) && find(id).value.trim() === "");
       if (empty) {
-        find("form-error").textContent = `Enter your ${empty[1]}.`;
+        find("form-error").textContent = `${empty[0] === "role" ? "Choose" : "Enter"} the ${empty[1]}.`;
         find(empty[0]).focus();
         return;
       }
@@ -204,6 +261,11 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            accountType: document.querySelector('input[name="account-type"]:checked')?.value,
+            businessName: find("business-name").value,
+            businessAddress: find("business-address").value,
+            taxId: find("tax-id").value,
+            role: find("role").value,
             name: find("name").value,
             birthDate: find("birth-date").value,
             address: find("address").value,

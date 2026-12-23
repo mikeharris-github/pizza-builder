@@ -226,7 +226,9 @@ You'll land on a dashboard that lists your keys by their last four characters an
 
 A real platform often checks who you are before you go live, especially if money or personal data is involved. A pizza API doesn't need that. I built it to work through how it should feel for a developer.
 
-**The check is simulated, so never enter real information.** Sign in, choose **Get a production key** on the dashboard, then **Just me**. Make up everything on the form. The fake Social Security number decides the result:
+**The check is simulated, so never enter real information.** Sign in, choose **Get a production key** on the dashboard, then **Just me** or **My business**. Make up everything on the form.
+
+**Just me** checks one person. The industry calls this KYC (know your customer). The fake Social Security number decides the result:
 
 | Number | Result |
 |---|---|
@@ -234,15 +236,25 @@ A real platform often checks who you are before you go live, especially if money
 | `000-12-2222` | We need one more thing. Fix the number and submit again. You get 3 tries in total. |
 | `000-12-1111` | We couldn't verify you. Your sandbox key still works. |
 
+**My business** makes two checks, called KYB (know your business): is the business real, and who's behind it? The owner gets the same check as above, and both have to pass. The fake tax ID decides the business part:
+
+| Tax ID | Result |
+|---|---|
+| `00-0120000` | The business passes. |
+| `00-0122222` | We need one more thing about the business. |
+| `00-0121111` | We couldn't verify the business. |
+
 Production keys start with `pb_prod_` and are shown once, like sandbox keys. To try another result, choose **Start over**, which is there only for the demo.
 
 - **You can build before you're verified.** Your sandbox key works right away and keeps working, whatever the result.
 - **You know what to expect.** The page lists the steps before you start, and the dashboard always shows your status and what to do next.
 - **"Needs info" is a pause, not a rejection.** You fix the one thing that's wrong, even if you leave and come back later.
-- **Your answers are never saved.** The database keeps only the result and the number of tries. Any number that doesn't start with 000 is turned away, because real ones never do.
+- **Your answers are never saved.** The database keeps only the result and the number of tries. Social Security numbers that don't start with 000, and tax IDs that don't start with 00, are turned away, because real ones never start that way.
 - **The rule lives in the service, not only on the page.** Calling the endpoint directly won't get you a production key unless you're approved.
 
-**Not built yet:** verification for businesses, and separate data for sandbox and production. Right now both kinds of keys reach the same API. A real version would also send people to a verification company's own page, so the service never handles their details.
+**A shortcut I took:** the business form asks whoever is signing up for the owner's personal details. In a real company, the developer probably doesn't have those and shouldn't see them. A better version would send the owner a private link to fill in their own part.
+
+**Not built yet:** that link for owners, checks for more than one owner, and separate data for sandbox and production. Right now both kinds of keys reach the same API. A real version would also send people to a verification company's own page, so the service never handles their details.
 
 ### Set keys yourself
 
