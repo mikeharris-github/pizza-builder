@@ -26,6 +26,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link
                         "/signin.html",  // the sign-in page
+                        "/sign-out",     // signing out
                         "/my-keys",      // the dashboard's data: checks the session cookie instead
                         "/dashboard.html"); // the dashboard page (it holds no data itself)
     }

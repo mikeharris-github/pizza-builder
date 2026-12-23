@@ -72,6 +72,11 @@ public class SignInService {
         return Optional.of(sessionId);
     }
 
+    public void signOut(String sessionId) {
+        sessions.delete(sessionId);
+        log.info("Session ended");
+    }
+
     // Makes a sign-in code or a session ID.
     // 32 random bytes written as text: far too many possibilities to guess.
     private String newSecret() {

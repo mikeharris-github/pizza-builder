@@ -37,6 +37,13 @@ public class SessionStore {
                 .optional();
     }
 
+    // Ends a session. After this, every copy of its cookie is useless.
+    public void delete(String sessionId) {
+        database.sql("DELETE FROM sessions WHERE session_hash = ?")
+                .param(Hashing.hash(sessionId))
+                .update();
+    }
+
     // The same moment in time, in the form the database accepts.
     private OffsetDateTime forDatabase(Instant time) {
         return time.atOffset(ZoneOffset.UTC);

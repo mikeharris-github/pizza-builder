@@ -7,6 +7,7 @@
   <!-- Plain on purpose: real styling comes at the end of the project. -->
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    button { font-size: 16px; padding: 8px 12px; }
     th, td { text-align: left; padding: 6px 24px 6px 0; }
     .error { color: #b00020; }
   </style>
@@ -24,6 +25,7 @@
       <tbody id="keys"></tbody>
     </table>
     <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new key</a></p>
+    <button id="sign-out" type="button">Sign out</button>
   </section>
 
   <script>
@@ -56,6 +58,21 @@
       }
     };
     loadDashboard();
+
+    // SIGN OUT: the service deletes the session, then we go back to the sign-in page.
+    find("sign-out").addEventListener("click", async () => {
+      find("error").textContent = "";
+      try {
+        const response = await fetch("/sign-out", { method: "POST" });
+        if (!response.ok) {
+          find("error").textContent = "We couldn't sign you out. Please try again.";
+          return;
+        }
+        window.location.replace("/signin.html");
+      } catch (problem) {
+        find("error").textContent = "We couldn't sign you out. Is the service still running?";
+      }
+    });
   </script>
 </body>
 </html>

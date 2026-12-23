@@ -9,13 +9,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-// CONTROLLER LAYER: signing in to the developer portal.
+// CONTROLLER LAYER: signing in to and out of the developer portal.
 // This is for a person using the website, so it doesn't need an API key.
 @RestController
 public class SignInController {
@@ -51,18 +52,30 @@ public class SignInController {
             return goTo("/signin.html?result=link-failed").build();
         }
         return goTo("/dashboard.html")
-                .header(HttpHeaders.SET_COOKIE, sessionCookie(sessionId.get()).toString())
+                .header(HttpHeaders.SET_COOKIE, sessionCookie(sessionId.get(), sessionTtl).toString())
+                .build();
+    }
+
+    // Signing out. Deleting the session is what really does it; removing the cookie is tidying up.
+    // 204 No Content means "done, nothing to send back".
+    @PostMapping("/sign-out")
+    public ResponseEntity<Void> signOut(
+            @CookieValue(name = SESSION_COOKIE, defaultValue = "") String sessionId) {
+        signInService.signOut(sessionId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                .header(HttpHeaders.SET_COOKIE, sessionCookie("", Duration.ZERO).toString())
                 .build();
     }
 
     // The cookie that tells us who you are on every later visit.
-    private ResponseCookie sessionCookie(String sessionId) {
+    // A lifetime of zero tells the browser to delete it now.
+    private ResponseCookie sessionCookie(String sessionId, Duration lifetime) {
         return ResponseCookie.from(SESSION_COOKIE, sessionId)
                 .httpOnly(true)      // code running on the page can't read it
                 .sameSite("Lax")     // other websites can't use it to send changes as you
                 .secure(usesHttps)   // only sent over https, once the portal has it
                 .path("/")           // sent to every page on this site
-                .maxAge(sessionTtl)  // the browser deletes it after this long
+                .maxAge(lifetime)    // the browser deletes it after this long
                 .build();
     }
 

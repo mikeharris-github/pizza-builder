@@ -204,9 +204,22 @@ curl http://localhost:8080/sizes -H "x-api-key: pb_test_EXAMPLE"
 
 Signing up again with the same email gives you a second key. Keys from sign-up are saved in a small database file (H2) in `service/data/`, so they keep working after a restart. That folder is never committed. To start over, stop the service and delete it.
 
-The database saves only a hash of each key (a scrambled, one-way version), so a stolen copy of it has no working keys. That also means the service can't show you a key again, so copy it when you sign up. If you lose it, sign up again for a new one.
+The database saves a hash of each key (a scrambled, one-way version) and its last four characters, never the whole key, so a stolen copy of it has no working keys. That also means the service can't show you a key again, so copy it when you sign up. If you lose it, sign up again for a new one.
 
 **Not built yet:** email verification and limits on sign-ups. Without those limits, anyone who can reach the service can create keys, so add them before hosting it for others.
+
+### Sign in and see your keys
+
+Once you've signed up, open `http://localhost:8080/signin.html` and enter the same email. There's no password: the service makes a one-time link that works for 10 minutes. This demo doesn't send emails, so look for the link in the Terminal window running the service, then open it in your browser.
+
+You'll land on a dashboard that lists your keys by their last four characters and the date you made them. You stay signed in for 7 days, or until you click **Sign out**.
+
+- **A key is for code, a session is for a person.** Your code sends an API key with each request. The dashboard uses a session cookie, so it never needs your key.
+- **The page never says whose keys it wants.** The service works that out from the session, so one developer can't ask for another's keys.
+- **The same message for every email.** The sign-in page doesn't reveal whether an email has an account.
+- **Signing out ends the session in the database,** not just in your browser, so a copied cookie stops working too.
+
+**Before hosting this for others:** send the link by email and stop writing it to the log, because anyone who has the link can sign in.
 
 ### Set keys yourself
 
@@ -314,7 +327,9 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`MenuRepository`** holds the menu data in one place.
 - **`DeveloperService`** signs up developers and creates their sandbox keys.
 - **`ApiKeyStore`** checks and saves API keys. Sign-up keys go in the database; its table is defined in `service/src/main/resources/schema.sql`.
-- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for sign-up and the sign-up page.
+- **`SignInService`** makes one-time sign-in links, starts sessions and ends them.
+- **`SignInCodeStore`** and **`SessionStore`** save sign-in codes and sessions in the database, as hashes.
+- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for the sign-up, sign-in and dashboard pages and the endpoints they use.
 
 ## Linting the spec
 
