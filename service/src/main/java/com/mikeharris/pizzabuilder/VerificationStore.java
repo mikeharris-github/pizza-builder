@@ -34,6 +34,13 @@ public class VerificationStore {
                 .update();
     }
 
+    // Forgets someone's result, as if they had never tried.
+    public void delete(String email) {
+        database.sql("DELETE FROM verifications WHERE email = ?")
+                .param(sameCase(email))
+                .update();
+    }
+
     // Dev@Example.com and dev@example.com are the same person.
     private String sameCase(String email) {
         return email.toLowerCase(Locale.ROOT);

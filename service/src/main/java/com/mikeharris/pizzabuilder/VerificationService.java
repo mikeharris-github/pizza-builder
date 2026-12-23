@@ -17,6 +17,19 @@ public class VerificationService {
         this.verifications = verifications;
     }
 
+    // Where does this person stand right now? The page asks this when it opens.
+    public Verification current(String email) {
+        return verifications.find(email)
+                .map(saved -> result(saved.status(), saved.tries()))
+                .orElse(result("not_started", 0));
+    }
+
+    // Demo only: clears the result so you can try every outcome with one email.
+    // A real product would never let people erase a real decision.
+    public void startOver(String email) {
+        verifications.delete(email);
+    }
+
     public Verification submit(String email, VerificationRequest request) {
         VerificationStore.Saved saved = verifications.find(email)
                 .orElse(new VerificationStore.Saved("not_started", 0));
@@ -25,13 +38,16 @@ public class VerificationService {
         if (saved.status().equals("approved") || saved.status().equals("rejected")) {
             throw new ApiException(HttpStatus.CONFLICT, new ApiError(
                     "already_decided", "You already have a result: " + saved.status() + ".", null,
-                    "To try the demo again, sign up with a different made-up email."));
+                    "Reload the page to see it. To try the demo again, choose Start over."));
         }
 
         // A form with a mistake we can spot right away doesn't use up a try.
-        checkFilledIn(request.name(), "name", "full name");
-        checkFilledIn(request.birthDate(), "birthDate", "date of birth");
-        checkFilledIn(request.address(), "address", "home address");
+        // If we asked for a fix, we already accepted the other answers, so only the number is needed.
+        if (!saved.status().equals("needs_info")) {
+            checkFilledIn(request.name(), "name", "full name");
+            checkFilledIn(request.birthDate(), "birthDate", "date of birth");
+            checkFilledIn(request.address(), "address", "home address");
+        }
         checkFilledIn(request.idNumber(), "idNumber", "fake Social Security number");
 
         int tries = saved.tries() + 1;
@@ -41,7 +57,13 @@ public class VerificationService {
             status = "rejected";
         }
         verifications.save(email, status, tries);
-        return new Verification(status, status.equals("needs_info") ? MAX_TRIES - tries : 0);
+        return result(status, tries);
+    }
+
+    // Approved and rejected are final, so they have no tries left.
+    private Verification result(String status, int tries) {
+        boolean canTry = status.equals("not_started") || status.equals("needs_info");
+        return new Verification(status, canTry ? MAX_TRIES - tries : 0);
     }
 
     // The stand-in for a real identity check.

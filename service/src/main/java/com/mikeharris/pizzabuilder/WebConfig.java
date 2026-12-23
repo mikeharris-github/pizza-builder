@@ -30,6 +30,6 @@ public class WebConfig implements WebMvcConfigurer {
                         "/my-keys",      // the dashboard's data: checks the session cookie instead
                         "/dashboard.html", // the dashboard page (it holds no data itself)
                         "/production-key.html", // the production key form (it holds no data either)
-                        "/verifications"); // sending in that form: checks the session cookie too
+                        "/verifications/**"); // that form's data, and starting over: checks the session cookie too
     }
 }

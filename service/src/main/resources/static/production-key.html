@@ -19,6 +19,9 @@
   <!-- Hidden until the service says who is signed in -->
   <section id="content" hidden>
     <p class="notice"><strong>Demo only: don't enter real information.</strong> Make everything up.</p>
+
+    <!-- INTRO: only shown before someone submits the form -->
+    <div id="intro">
     <p>Before you go live, we need to check who you are. Your sandbox key keeps working the whole time.</p>
 
     <h2>What to expect</h2>
@@ -32,20 +35,23 @@
     <!-- Individuals are checked with KYC, businesses with KYB. People using the page don't need those terms. -->
     <fieldset>
       <legend>Who will use this key?</legend>
-      <label><input type="radio" name="account-type" value="individual"> Just me (an individual)</label><br>
-      <label><input type="radio" name="account-type" value="business"> My business</label>
+      <label><input type="radio" name="account-type" autocomplete="off" value="individual"> Just me (an individual)</label><br>
+      <label><input type="radio" name="account-type" autocomplete="off" value="business"> My business</label>
     </fieldset>
     <p id="business-note" role="status"></p>
+    </div>
 
     <form id="verify-form" novalidate hidden>
-      <h2>Verify your identity</h2>
-      <p>Tell us about you, the person signing up. Not your business, and not your customers.</p>
+      <h2 id="form-heading" tabindex="-1">Verify your identity</h2>
+      <p id="form-intro">Tell us about you, the person signing up. Not your business, and not your customers.</p>
+      <div id="other-answers">
       <p><label for="name">Full name</label><br>
         <input id="name" type="text" autocomplete="off" placeholder="Pat Pepperoni"></p>
       <p><label for="birth-date">Date of birth</label><br>
         <input id="birth-date" type="date" autocomplete="off"></p>
       <p><label for="address">Home address (not your real one)</label><br>
         <input id="address" type="text" autocomplete="off" placeholder="123 Fake Street"></p>
+      </div>
       <p><label for="id-number">Fake Social Security number</label><br>
         <input id="id-number" type="text" autocomplete="off" placeholder="000-12-0000" aria-describedby="id-hint"><br>
         <small id="id-hint">Never enter a real one. The number you pick decides the demo's result:<br>
@@ -53,7 +59,18 @@
       <button id="submit" type="submit">Submit</button>
     </form>
     <p id="form-error" class="error" role="alert"></p>
-    <p id="form-message" role="status"></p>
+
+    <!-- RESULT: approved or rejected. The words are filled in below. -->
+    <div id="result" hidden>
+      <h2 id="result-heading" tabindex="-1"></h2>
+      <p id="result-text"></p>
+    </div>
+
+    <div id="start-over-section" hidden>
+      <hr>
+      <p>Demo only: clear your result and try a different one. A real product wouldn't have this button.</p>
+      <button id="start-over" type="button">Start over</button>
+    </div>
   </section>
 
   <p><a href="/dashboard.html">Back to dashboard</a></p>
@@ -61,11 +78,46 @@
   <script>
     const find = (id) => document.getElementById(id);
 
-    // Only signed-in people can use this page. /my-keys already checks the session cookie,
-    // so we ask it, the same way the dashboard does.
-    const checkSignedIn = async () => {
+    // What to say for each final result.
+    const RESULTS = {
+      approved: ["You're approved",
+        "You're verified and ready to go live. Creating your production key is the next piece we're building."],
+      rejected: ["We couldn't verify you",
+        "If you think this is a mistake, contact support and we'll take another look. "
+        + "Your sandbox key still works, so you can keep building. (Demo only: there's no support team yet.)"]
+    };
+
+    // Shows the right screen for where someone stands. justSubmitted is true right after
+    // they submit, so we move to the new heading for people using a screen reader.
+    const show = (verification, justSubmitted) => {
+      const { status, triesLeft } = verification;
+      if (status === "not_started") return; // the page already shows the empty form
+      find("intro").hidden = true;
+      find("start-over-section").hidden = false;
+
+      if (status === "needs_info") {
+        // A pause, not a rejection: ask only for the thing that needs fixing,
+        // even if they left and came back.
+        const tries = triesLeft === 1 ? "1 try" : `${triesLeft} tries`;
+        find("form-heading").textContent = "We need one more thing";
+        find("form-intro").textContent = "The number you entered doesn't match your name. "
+          + `Check it and submit again. You have ${tries} left. Your sandbox key still works.`;
+        find("other-answers").hidden = true;
+        find("verify-form").hidden = false;
+        if (justSubmitted) find("form-heading").focus();
+        return;
+      }
+      find("verify-form").hidden = true;
+      [find("result-heading").textContent, find("result-text").textContent] = RESULTS[status];
+      find("result").hidden = false;
+      if (justSubmitted) find("result-heading").focus();
+    };
+
+    // When the page opens, ask the service where this person stands.
+    // It checks the session cookie, so this also tells us whether they're signed in.
+    const loadPage = async () => {
       try {
-        const response = await fetch("/my-keys");
+        const response = await fetch("/verifications");
         if (response.status === 401) {
           window.location.replace("/signin.html"); // not signed in
           return;
@@ -74,12 +126,13 @@
           find("error").textContent = "We couldn't load this page. Please try again.";
           return;
         }
+        show(await response.json(), false);
         find("content").hidden = false;
       } catch (problem) {
         find("error").textContent = "We couldn't load this page. Is the service still running?";
       }
     };
-    checkSignedIn();
+    loadPage();
 
     // The answer decides what we ask for. Only the individual path is built so far.
     for (const choice of document.querySelectorAll('input[name="account-type"]')) {
@@ -88,7 +141,6 @@
         find("verify-form").hidden = !individual;
         find("business-note").textContent = individual ? "" : "Business verification isn't built yet. Choose \"Just me\" to try the demo.";
         find("form-error").textContent = "";
-        find("form-message").textContent = "";
       });
     }
 
@@ -100,21 +152,14 @@
       ["id-number", "fake Social Security number"]
     ];
 
-    // One plain line for each result. Full result screens come next.
-    const describe = (result) => {
-      if (result.status === "approved") return "Approved. You're verified.";
-      if (result.status === "rejected") return "We couldn't verify you. Your sandbox key still works.";
-      const tries = result.triesLeft === 1 ? "1 try" : `${result.triesLeft} tries`;
-      return `We need one more thing. The number doesn't match your name. Check it and submit again. You have ${tries} left.`;
-    };
-
     // SUBMIT: check that nothing is empty, then send the form to POST /verifications.
     // The service makes the decision and saves only the result, never these answers.
     find("verify-form").addEventListener("submit", async (event) => {
       event.preventDefault(); // stay on this page instead of reloading it
       find("form-error").textContent = "";
-      find("form-message").textContent = "";
-      const empty = required.find(([id]) => find(id).value.trim() === "");
+      const onlyNumber = find("other-answers").hidden; // fixing just the number
+      const empty = required.find(([id]) =>
+        (id === "id-number" || !onlyNumber) && find(id).value.trim() === "");
       if (empty) {
         find("form-error").textContent = `Enter your ${empty[1]}.`;
         find(empty[0]).focus();
@@ -141,11 +186,26 @@
           find("form-error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
           return;
         }
-        find("form-message").textContent = describe(body);
+        show(body, true);
       } catch (problem) {
         find("form-error").textContent = "We couldn't send the form. Is the service still running?";
       } finally {
         find("submit").disabled = false;
+      }
+    });
+
+    // START OVER (demo only): the service forgets the result, then the page loads fresh.
+    find("start-over").addEventListener("click", async () => {
+      find("form-error").textContent = "";
+      try {
+        const response = await fetch("/verifications/start-over", { method: "POST" });
+        if (response.ok || response.status === 401) {
+          window.location.reload();
+          return;
+        }
+        find("form-error").textContent = "We couldn't start over. Please try again.";
+      } catch (problem) {
+        find("form-error").textContent = "We couldn't start over. Is the service still running?";
       }
     });
   </script>
