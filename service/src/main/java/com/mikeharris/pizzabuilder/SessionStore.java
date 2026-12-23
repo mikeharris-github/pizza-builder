@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -35,6 +36,14 @@ public class SessionStore {
                 .params(Hashing.hash(sessionId), forDatabase(Instant.now()))
                 .query(String.class)
                 .optional();
+    }
+
+    // The same question for pages that need you signed in: no session stops the request with a 401.
+    public String requireEmail(String sessionId) {
+        return findEmail(sessionId).orElseThrow(() -> new ApiException(
+                HttpStatus.UNAUTHORIZED, new ApiError(
+                        "not_signed_in", "You're not signed in, or your session has ended.", null,
+                        "Sign in again at /signin.html.")));
     }
 
     // Ends a session. After this, every copy of its cookie is useless.

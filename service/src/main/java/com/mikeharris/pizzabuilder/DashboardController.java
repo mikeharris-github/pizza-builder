@@ -14,10 +14,13 @@ public class DashboardController {
 
     private final SessionStore sessions;
     private final ApiKeyStore apiKeys;
+    private final VerificationService verifications;
 
-    public DashboardController(SessionStore sessions, ApiKeyStore apiKeys) {
+    public DashboardController(SessionStore sessions, ApiKeyStore apiKeys,
+                               VerificationService verifications) {
         this.sessions = sessions;
         this.apiKeys = apiKeys;
+        this.verifications = verifications;
     }
 
     // The browser sends the cookie by itself. The email comes from the session, never from the
@@ -25,12 +28,9 @@ public class DashboardController {
     @GetMapping("/my-keys")
     public ResponseEntity<Dashboard> myKeys(
             @CookieValue(name = SignInController.SESSION_COOKIE, defaultValue = "") String sessionId) {
-        String email = sessions.findEmail(sessionId).orElseThrow(() -> new ApiException(
-                HttpStatus.UNAUTHORIZED, new ApiError(
-                        "not_signed_in", "You're not signed in, or your session has ended.", null,
-                        "Sign in again at /signin.html.")));
+        String email = sessions.requireEmail(sessionId);
         return ResponseEntity.status(HttpStatus.OK)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")  // don't keep a copy in the browser
-                .body(new Dashboard(email, apiKeys.findByEmail(email)));
+                .body(new Dashboard(email, apiKeys.findByEmail(email), verifications.current(email)));
     }
 }

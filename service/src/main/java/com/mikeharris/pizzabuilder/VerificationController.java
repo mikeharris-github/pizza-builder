@@ -28,31 +28,24 @@ public class VerificationController {
             @CookieValue(name = SignInController.SESSION_COOKIE, defaultValue = "") String sessionId) {
         return ResponseEntity.status(HttpStatus.OK)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(verificationService.current(signedInEmail(sessionId)));
+                .body(verificationService.current(sessions.requireEmail(sessionId)));
     }
 
+    // The email comes from the session, never from the form, so nobody can verify as someone else.
     @PostMapping("/verifications")
     public ResponseEntity<Verification> submit(
             @CookieValue(name = SignInController.SESSION_COOKIE, defaultValue = "") String sessionId,
             @RequestBody VerificationRequest request) {
         return ResponseEntity.status(HttpStatus.OK)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(verificationService.submit(signedInEmail(sessionId), request));
+                .body(verificationService.submit(sessions.requireEmail(sessionId), request));
     }
 
     // Demo only: the "Start over" button. 204 No Content means "done, nothing to send back".
     @PostMapping("/verifications/start-over")
     public ResponseEntity<Void> startOver(
             @CookieValue(name = SignInController.SESSION_COOKIE, defaultValue = "") String sessionId) {
-        verificationService.startOver(signedInEmail(sessionId));
+        verificationService.startOver(sessions.requireEmail(sessionId));
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
-    }
-
-    // The email comes from the session, never from the form, so nobody can verify as someone else.
-    private String signedInEmail(String sessionId) {
-        return sessions.findEmail(sessionId).orElseThrow(() -> new ApiException(
-                HttpStatus.UNAUTHORIZED, new ApiError(
-                        "not_signed_in", "You're not signed in, or your session has ended.", null,
-                        "Sign in again at /signin.html.")));
     }
 }

@@ -9,6 +9,7 @@
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
     input, button { font-size: 16px; padding: 8px 12px; }
     .notice { border: 2px solid #b26a00; padding: 12px 16px; }
+    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .error { color: #b00020; }
   </style>
 </head>
@@ -66,9 +67,22 @@
       <p id="result-text"></p>
     </div>
 
+    <!-- PRODUCTION KEY: only shown once someone is approved -->
+    <div id="key-section" hidden>
+      <p id="existing-key"></p>
+      <button id="create-key" type="button">Create my production key</button>
+      <p id="key-error" class="error" role="alert"></p>
+      <div id="new-key" hidden>
+        <h2 id="new-key-heading" tabindex="-1">Your production key</h2>
+        <p>Copy it now. We can't show it to you again. Keep it secret: anyone who has it can use the API as you.</p>
+        <pre id="key"></pre>
+        <button id="copy-key" type="button">Copy key</button>
+      </div>
+    </div>
+
     <div id="start-over-section" hidden>
       <hr>
-      <p>Demo only: clear your result and try a different one. A real product wouldn't have this button.</p>
+      <p>Demo only: clear your result, and any production keys, and try a different one. A real product wouldn't have this button.</p>
       <button id="start-over" type="button">Start over</button>
     </div>
   </section>
@@ -81,7 +95,7 @@
     // What to say for each final result.
     const RESULTS = {
       approved: ["You're approved",
-        "You're verified and ready to go live. Creating your production key is the next piece we're building."],
+        "You're verified and ready to go live."],
       rejected: ["We couldn't verify you",
         "If you think this is a mistake, contact support and we'll take another look. "
         + "Your sandbox key still works, so you can keep building. (Demo only: there's no support team yet.)"]
@@ -111,6 +125,25 @@
       [find("result-heading").textContent, find("result-text").textContent] = RESULTS[status];
       find("result").hidden = false;
       if (justSubmitted) find("result-heading").focus();
+      if (status === "approved") {
+        find("key-section").hidden = false;
+        showExistingKey();
+      }
+    };
+
+    // Already have a production key? Say so, so nobody makes a second one by mistake.
+    const showExistingKey = async () => {
+      try {
+        const response = await fetch("/my-keys");
+        if (!response.ok) return;
+        const existing = (await response.json()).keys.find((key) => key.environment === "production");
+        if (!existing) return;
+        find("existing-key").textContent =
+          `You already have a production key ending in ${existing.lastFour}. Lost it? You can create another.`;
+        find("create-key").textContent = "Create another production key";
+      } catch (problem) {
+        // Not worth an error: the button still works without this note.
+      }
     };
 
     // When the page opens, ask the service where this person stands.
@@ -192,6 +225,43 @@
       } finally {
         find("submit").disabled = false;
       }
+    });
+
+    // CREATE THE KEY: the service checks again that you're approved, then sends the key once.
+    find("create-key").addEventListener("click", async () => {
+      find("key-error").textContent = "";
+      find("create-key").disabled = true; // one click, one key
+      try {
+        const response = await fetch("/production-keys", { method: "POST" });
+        if (response.status === 401) {
+          window.location.replace("/signin.html"); // the session ended
+          return;
+        }
+        const body = await response.json();
+        if (!response.ok) {
+          find("key-error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          find("create-key").disabled = false;
+          return;
+        }
+        find("key").textContent = body.apiKey;
+        find("existing-key").textContent = "";
+        find("create-key").hidden = true;
+        find("new-key").hidden = false;
+        find("new-key-heading").focus();
+      } catch (problem) {
+        find("key-error").textContent = "We couldn't create your key. Is the service still running?";
+        find("create-key").disabled = false;
+      }
+    });
+
+    find("copy-key").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(find("key").textContent);
+        find("copy-key").textContent = "Copied";
+      } catch (problem) {
+        find("copy-key").textContent = "Select the text to copy it";
+      }
+      setTimeout(() => { find("copy-key").textContent = "Copy key"; }, 1500);
     });
 
     // START OVER (demo only): the service forgets the result, then the page loads fresh.

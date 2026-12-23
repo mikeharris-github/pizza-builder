@@ -30,3 +30,6 @@ CREATE TABLE IF NOT EXISTS verifications (
     status VARCHAR(20) NOT NULL,                               -- approved, needs_info or rejected
     tries  INT NOT NULL
 );
+
+-- Which kind of key it is: sandbox or production. Keys made before this was added are all sandbox.
+ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS environment VARCHAR(10) DEFAULT 'sandbox' NOT NULL;

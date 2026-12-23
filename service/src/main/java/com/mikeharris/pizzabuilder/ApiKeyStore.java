@@ -34,9 +34,16 @@ public class ApiKeyStore {
     // Saves a new row with the key's hash, plus its last four characters so the dashboard can
     // show which key is which. Each ? is filled in with a value from params, in order.
     // The database treats those values only as data, so nobody can sneak SQL in through the email box.
-    public void add(String key, String email) {
-        database.sql("INSERT INTO api_keys (key_hash, email, last_four) VALUES (?, ?, ?)")
-                .params(Hashing.hash(key), email, key.substring(key.length() - 4))
+    public void add(String key, String email, String environment) {
+        database.sql("INSERT INTO api_keys (key_hash, email, last_four, environment) VALUES (?, ?, ?, ?)")
+                .params(Hashing.hash(key), email, key.substring(key.length() - 4), environment)
+                .update();
+    }
+
+    // Removes someone's production keys, so they stop working right away. Sandbox keys stay.
+    public void deleteProductionKeys(String email) {
+        database.sql("DELETE FROM api_keys WHERE LOWER(email) = LOWER(?) AND environment = 'production'")
+                .param(email)
                 .update();
     }
 
@@ -58,10 +65,11 @@ public class ApiKeyStore {
 
     // One developer's keys for the dashboard, newest first.
     public List<KeySummary> findByEmail(String email) {
-        return database.sql("SELECT last_four, created_at FROM api_keys WHERE LOWER(email) = LOWER(?) "
+        return database.sql("SELECT environment, last_four, created_at FROM api_keys WHERE LOWER(email) = LOWER(?) "
                         + "ORDER BY created_at DESC")
                 .param(email)
                 .query((row, number) -> new KeySummary(
+                        row.getString("environment"),
                         row.getString("last_four"),
                         row.getObject("created_at", LocalDateTime.class).truncatedTo(ChronoUnit.SECONDS)))
                 .list();

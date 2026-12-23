@@ -12,9 +12,11 @@ public class VerificationService {
     static final int MAX_TRIES = 3;
 
     private final VerificationStore verifications;
+    private final ApiKeyStore apiKeys;
 
-    public VerificationService(VerificationStore verifications) {
+    public VerificationService(VerificationStore verifications, ApiKeyStore apiKeys) {
         this.verifications = verifications;
+        this.apiKeys = apiKeys;
     }
 
     // Where does this person stand right now? The page asks this when it opens.
@@ -24,9 +26,10 @@ public class VerificationService {
                 .orElse(result("not_started", 0));
     }
 
-    // Demo only: clears the result so you can try every outcome with one email.
+    // Demo only: clears the result, and any production keys it unlocked, so you can try every outcome with one email.
     // A real product would never let people erase a real decision.
     public void startOver(String email) {
+        apiKeys.deleteProductionKeys(email);
         verifications.delete(email);
     }
 

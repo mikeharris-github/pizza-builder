@@ -22,16 +22,35 @@
     <h2>Your sandbox keys</h2>
     <table>
       <thead><tr><th>Key</th><th>Created</th></tr></thead>
-      <tbody id="keys"></tbody>
+      <tbody id="sandbox-keys"></tbody>
     </table>
-    <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new key</a></p>
-    <h2>Ready to go live?</h2>
-    <p><a href="/production-key.html">Get a production key</a></p>
+    <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new sandbox key</a></p>
+
+    <h2>Production</h2>
+    <p><strong>Status:</strong> <span id="status"></span></p>
+    <table id="production-table" hidden>
+      <thead><tr><th>Key</th><th>Created</th></tr></thead>
+      <tbody id="production-keys"></tbody>
+    </table>
+    <p><a id="next-step" href="/production-key.html"></a></p>
     <button id="sign-out" type="button">Sign out</button>
   </section>
 
   <script>
     const find = (id) => document.getElementById(id);
+
+    // Where someone stands, and the one thing to do next. Nobody should have to email us to ask.
+    const describe = ({ status, triesLeft }, hasProductionKey) => {
+      const tries = triesLeft === 1 ? "1 try" : `${triesLeft} tries`;
+      switch (status) {
+        case "approved": return hasProductionKey
+          ? ["Verified. You're live.", "Create another production key"]
+          : ["Verified. You can create your production key.", "Create my production key"];
+        case "needs_info": return [`We need one more thing from you. You have ${tries} left.`, "Fix it now"];
+        case "rejected": return ["We couldn't verify you. Your sandbox keys still work.", "See what you can do"];
+        default: return ["Not verified yet. It takes about 2 minutes.", "Get a production key"];
+      }
+    };
 
     // Ask the service for this person's keys. There's no key or email in this request:
     // the browser adds the session cookie by itself.
@@ -49,11 +68,16 @@
         }
         find("email").textContent = body.email;
         for (const key of body.keys) {
-          const row = find("keys").insertRow();
-          row.insertCell().textContent = key.lastFour ? `pb_test_…${key.lastFour}` : "Older key";
+          const production = key.environment === "production";
+          const row = find(production ? "production-keys" : "sandbox-keys").insertRow();
+          const prefix = production ? "pb_prod_" : "pb_test_";
+          row.insertCell().textContent = key.lastFour ? `${prefix}…${key.lastFour}` : "Older key";
           row.insertCell().textContent = new Date(key.createdAt)
             .toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
         }
+        const hasProductionKey = body.keys.some((key) => key.environment === "production");
+        find("production-table").hidden = !hasProductionKey;
+        [find("status").textContent, find("next-step").textContent] = describe(body.verification, hasProductionKey);
         find("content").hidden = false;
       } catch (problem) {
         find("error").textContent = "We couldn't load your dashboard. Is the service still running?";
