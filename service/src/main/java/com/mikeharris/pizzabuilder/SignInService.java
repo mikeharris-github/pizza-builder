@@ -4,14 +4,15 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-// SERVICE LAYER: makes one-time sign-in links, so nobody needs a password.
-// Not built yet: opening the link, which signs you in.
+// SERVICE LAYER: makes one-time sign-in links, so nobody needs a password,
+// and starts a session when someone opens one.
 @Service
 public class SignInService {
 
@@ -19,17 +20,22 @@ public class SignInService {
 
     private final ApiKeyStore apiKeys;
     private final SignInCodeStore codes;
+    private final SessionStore sessions;
     private final String portalUrl;
     private final Duration linkTtl;
+    private final Duration sessionTtl;
     private final SecureRandom random = new SecureRandom();
 
-    public SignInService(ApiKeyStore apiKeys, SignInCodeStore codes,
+    public SignInService(ApiKeyStore apiKeys, SignInCodeStore codes, SessionStore sessions,
                          @Value("${pizza.portal-url}") String portalUrl,
-                         @Value("${pizza.sign-in-link-ttl}") Duration linkTtl) {
+                         @Value("${pizza.sign-in-link-ttl}") Duration linkTtl,
+                         @Value("${pizza.session-ttl}") Duration sessionTtl) {
         this.apiKeys = apiKeys;
         this.codes = codes;
+        this.sessions = sessions;
         this.portalUrl = portalUrl;
         this.linkTtl = linkTtl;
+        this.sessionTtl = sessionTtl;
     }
 
     public void requestLink(String typedEmail) {
@@ -43,7 +49,7 @@ public class SignInService {
         }
 
         // Save the code's hash, and put the real code in the link.
-        String code = newCode();
+        String code = newSecret();
         codes.add(code, email, Instant.now().plus(linkTtl));
 
         // DEMO ONLY: a real service would email this link and never write it to a log,
@@ -52,8 +58,23 @@ public class SignInService {
                 email, linkTtl.toMinutes(), portalUrl, code);
     }
 
+    // Opening the link: swaps a good code for a new session, and gives back the session's ID.
+    // Gives back nothing if the link was unknown, expired or already used.
+    public Optional<String> openLink(String code) {
+        Optional<String> email = codes.use(code);
+        if (email.isEmpty()) {
+            log.info("Sign-in link refused: unknown, expired or already used");
+            return Optional.empty();
+        }
+        String sessionId = newSecret();
+        sessions.add(sessionId, email.get(), Instant.now().plus(sessionTtl));
+        log.info("{} signed in", email.get());
+        return Optional.of(sessionId);
+    }
+
+    // Makes a sign-in code or a session ID.
     // 32 random bytes written as text: far too many possibilities to guess.
-    private String newCode() {
+    private String newSecret() {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

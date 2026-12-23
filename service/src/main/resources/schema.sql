@@ -12,3 +12,10 @@ CREATE TABLE IF NOT EXISTS sign_in_codes (
     email      VARCHAR(320) NOT NULL,
     expires_at TIMESTAMP WITH TIME ZONE NOT NULL
 );
+
+-- Who is signed in. The browser's cookie holds the session's ID; we keep only its hash.
+CREATE TABLE IF NOT EXISTS sessions (
+    session_hash CHAR(64) PRIMARY KEY,
+    email        VARCHAR(320) NOT NULL,
+    expires_at   TIMESTAMP WITH TIME ZONE NOT NULL
+);

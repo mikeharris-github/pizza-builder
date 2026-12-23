@@ -29,6 +29,14 @@
   <script>
     const find = (id) => document.getElementById(id);
 
+    // Opening a sign-in link brings you back here with the result in the address.
+    const result = new URLSearchParams(window.location.search).get("result");
+    if (result === "signed-in") {
+      find("signin-message").textContent = "You're signed in. The dashboard comes next.";
+    } else if (result === "link-failed") {
+      find("signin-error").textContent = "That link has expired or was already used. Enter your email to get a new one.";
+    }
+
     // SIGN IN: send the email to POST /sign-in-links. The link never comes back to this page.
     find("signin-form").addEventListener("submit", async (event) => {
       event.preventDefault(); // stay on this page instead of reloading it
