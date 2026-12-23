@@ -29,6 +29,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/sign-out",     // signing out
                         "/my-keys",      // the dashboard's data: checks the session cookie instead
                         "/dashboard.html", // the dashboard page (it holds no data itself)
-                        "/production-key.html"); // the production key form (it holds no data either)
+                        "/production-key.html", // the production key form (it holds no data either)
+                        "/verifications"); // sending in that form: checks the session cookie too
     }
 }

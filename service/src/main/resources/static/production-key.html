@@ -48,8 +48,9 @@
         <input id="address" type="text" autocomplete="off" placeholder="123 Fake Street"></p>
       <p><label for="id-number">Fake Social Security number</label><br>
         <input id="id-number" type="text" autocomplete="off" placeholder="000-12-0000" aria-describedby="id-hint"><br>
-        <small id="id-hint">Never enter a real one. Start with 000, because real numbers never do.</small></p>
-      <button type="submit">Submit</button>
+        <small id="id-hint">Never enter a real one. The number you pick decides the demo's result:<br>
+          000-12-0000 approved, 000-12-2222 needs info, 000-12-1111 rejected.</small></p>
+      <button id="submit" type="submit">Submit</button>
     </form>
     <p id="form-error" class="error" role="alert"></p>
     <p id="form-message" role="status"></p>
@@ -99,9 +100,17 @@
       ["id-number", "fake Social Security number"]
     ];
 
-    // SUBMIT: for now this only checks that nothing is empty. Nothing is sent or saved yet.
-    // Next piece: send the form to the service, which makes the decision.
-    find("verify-form").addEventListener("submit", (event) => {
+    // One plain line for each result. Full result screens come next.
+    const describe = (result) => {
+      if (result.status === "approved") return "Approved. You're verified.";
+      if (result.status === "rejected") return "We couldn't verify you. Your sandbox key still works.";
+      const tries = result.triesLeft === 1 ? "1 try" : `${result.triesLeft} tries`;
+      return `We need one more thing. The number doesn't match your name. Check it and submit again. You have ${tries} left.`;
+    };
+
+    // SUBMIT: check that nothing is empty, then send the form to POST /verifications.
+    // The service makes the decision and saves only the result, never these answers.
+    find("verify-form").addEventListener("submit", async (event) => {
       event.preventDefault(); // stay on this page instead of reloading it
       find("form-error").textContent = "";
       find("form-message").textContent = "";
@@ -111,7 +120,33 @@
         find(empty[0]).focus();
         return;
       }
-      find("form-message").textContent = "The form is complete. Nothing was sent: the decision step comes next.";
+      find("submit").disabled = true; // one click, one try
+      try {
+        const response = await fetch("/verifications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: find("name").value,
+            birthDate: find("birth-date").value,
+            address: find("address").value,
+            idNumber: find("id-number").value
+          })
+        });
+        if (response.status === 401) {
+          window.location.replace("/signin.html"); // the session ended
+          return;
+        }
+        const body = await response.json();
+        if (!response.ok) {
+          find("form-error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          return;
+        }
+        find("form-message").textContent = describe(body);
+      } catch (problem) {
+        find("form-error").textContent = "We couldn't send the form. Is the service still running?";
+      } finally {
+        find("submit").disabled = false;
+      }
     });
   </script>
 </body>

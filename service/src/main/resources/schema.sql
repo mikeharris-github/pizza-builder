@@ -22,3 +22,11 @@ CREATE TABLE IF NOT EXISTS sessions (
     email        VARCHAR(320) NOT NULL,
     expires_at   TIMESTAMP WITH TIME ZONE NOT NULL
 );
+
+-- Results of the simulated identity check, one row per person.
+-- Only the result is kept. The form's answers, like the fake Social Security number, never are.
+CREATE TABLE IF NOT EXISTS verifications (
+    email  VARCHAR(320) PRIMARY KEY,
+    status VARCHAR(20) NOT NULL,                               -- approved, needs_info or rejected
+    tries  INT NOT NULL
+);
