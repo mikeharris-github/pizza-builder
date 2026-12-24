@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Funnel | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    th, td { text-align: left; padding: 6px 24px 6px 0; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Developer funnel</h1>
+  <p id="error" class="error" role="alert"></p>
+
+  <!-- Hidden until the numbers arrive -->
+  <section id="content" hidden>
+    <table>
+      <thead><tr><th>Step</th><th>Developers</th><th>Share of sign-ups</th></tr></thead>
+      <tbody id="steps"></tbody>
+    </table>
+    <p><strong>Typical time to first call:</strong> <span id="time"></span></p>
+    <p>"Typical" is the median, or middle value, so one very slow developer doesn't skew it.
+      It only includes developers who made a call.</p>
+  </section>
+
+  <script>
+    const find = (id) => document.getElementById(id);
+
+    // 17 -> "17 seconds", 200 -> "3.3 minutes", 172800 -> "2 days"
+    const describeTime = (seconds) => {
+      if (seconds === null) return "No first calls yet";
+      const [size, unit] = seconds < 60 ? [1, "second"]
+        : seconds < 3600 ? [60, "minute"]
+        : seconds < 86400 ? [3600, "hour"]
+        : [86400, "day"];
+      const amount = unit === "second" ? Math.round(seconds) : Math.round(seconds / size * 10) / 10;
+      return `${amount} ${unit}${amount === 1 ? "" : "s"}`;
+    };
+
+    const share = (count, total) => total === 0 ? "–" : `${Math.round(count / total * 100)}%`;
+
+    const loadFunnel = async () => {
+      try {
+        const response = await fetch("/funnel");
+        const body = await response.json();
+        if (!response.ok) {
+          find("error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          return;
+        }
+        const steps = [["Signed up", body.signedUp], ["Made a first call", body.firstCall]];
+        for (const [name, count] of steps) {
+          const row = find("steps").insertRow();
+          row.insertCell().textContent = name;
+          row.insertCell().textContent = count;
+          row.insertCell().textContent = share(count, body.signedUp);
+        }
+        find("time").textContent = describeTime(body.medianSecondsToFirstCall);
+        find("content").hidden = false;
+      } catch (problem) {
+        find("error").textContent = "We couldn't load the funnel. Is the service still running?";
+      }
+    };
+    loadFunnel();
+  </script>
+</body>
+</html>

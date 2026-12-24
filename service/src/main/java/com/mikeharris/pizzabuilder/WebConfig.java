@@ -31,6 +31,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/dashboard.html", // the dashboard page (it holds no data itself)
                         "/production-key.html", // the production key form (it holds no data either)
                         "/verifications/**", // that form's data, and starting over: checks the session cookie too
-                        "/production-keys"); // creating a production key: checks the session cookie too
+                        "/production-keys", // creating a production key: checks the session cookie too
+                        "/funnel",       // the funnel's totals (no emails)
+                        "/funnel.html"); // the funnel page
     }
 }

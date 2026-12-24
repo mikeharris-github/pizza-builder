@@ -1,5 +1,8 @@
 package com.mikeharris.pizzabuilder;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -36,6 +39,27 @@ public class EventStore {
                 .query(Integer.class)
                 .single();
         return matches > 0;
+    }
+
+    // How many developers have reached this step? DISTINCT counts each person once.
+    public int count(String name) {
+        return database.sql("SELECT COUNT(DISTINCT email) FROM events WHERE name = ?")
+                .param(name)
+                .query(Integer.class)
+                .single();
+    }
+
+    // How long each developer took to get from one step to another, in seconds.
+    // JOIN lines up a developer's two rows, so anyone missing the second step is left out.
+    public List<Double> secondsBetween(String from, String to) {
+        return database.sql("SELECT a.happened_at AS started, b.happened_at AS finished "
+                        + "FROM events a JOIN events b ON a.email = b.email "
+                        + "WHERE a.name = ? AND b.name = ?")
+                .params(from, to)
+                .query((row, number) -> Duration.between(
+                        row.getObject("started", LocalDateTime.class),
+                        row.getObject("finished", LocalDateTime.class)).toMillis() / 1000.0)
+                .list();
     }
 
     // Dev@Example.com and dev@example.com are the same person.
