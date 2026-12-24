@@ -39,3 +39,11 @@ ALTER TABLE verifications ADD COLUMN IF NOT EXISTS account_type VARCHAR(10) DEFA
 ALTER TABLE verifications ADD COLUMN IF NOT EXISTS needs VARCHAR(50) DEFAULT '' NOT NULL;
 -- Anyone paused before this was added was fixing their own number.
 UPDATE verifications SET needs = 'idNumber' WHERE status = 'needs_info' AND needs = '';
+
+-- The funnel's history: one row each time a developer reaches a step for the first time.
+-- api_keys says what someone has now. This table says what they did, and when.
+CREATE TABLE IF NOT EXISTS events (
+    email       VARCHAR(320) NOT NULL,                         -- who (saved in lowercase)
+    name        VARCHAR(40) NOT NULL,                          -- what: signed_up or first_call
+    happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL   -- when (filled in automatically)
+);

@@ -15,9 +15,11 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
     static final String HEADER = "x-api-key";
 
     private final ApiKeyStore apiKeys;
+    private final EventStore events;
 
-    public ApiKeyInterceptor(ApiKeyStore apiKeys) {
+    public ApiKeyInterceptor(ApiKeyStore apiKeys, EventStore events) {
         this.apiKeys = apiKeys;
+        this.events = events;
     }
 
     // Runs before the controller. Returning true lets the request through;
@@ -33,5 +35,22 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                     "Send your key in the x-api-key header. No key yet? Get one from POST /developers."));
         }
         return true;
+    }
+
+    // Runs after the controller has finished, so we know whether the call worked.
+    // Funnel step 2: only a successful call (a 200-type status) counts as a first call.
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
+            Exception problem) {
+        boolean worked = problem == null && response.getStatus() >= 200 && response.getStatus() < 300;
+        if (!worked) {
+            return;
+        }
+        apiKeys.findEmail(request.getHeader(HEADER)).ifPresent(email -> {
+            // Skip anyone who signed up before we tracked sign-ups: we don't know when they really started.
+            if (events.has(email, EventStore.SIGNED_UP)) {
+                events.saveOnce(email, EventStore.FIRST_CALL);
+            }
+        });
     }
 }

@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -61,6 +62,14 @@ public class ApiKeyStore {
                 .query(Integer.class)
                 .single();
         return matches > 0;
+    }
+
+    // Whose key is this? Empty for keys from settings, like local-dev-key, which belong to nobody.
+    public Optional<String> findEmail(String key) {
+        return database.sql("SELECT email FROM api_keys WHERE key_hash = ?")
+                .param(Hashing.hash(key))
+                .query(String.class)
+                .optional();
     }
 
     // One developer's keys for the dashboard, newest first.
