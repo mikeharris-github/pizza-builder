@@ -54,6 +54,10 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                 if (request.getMethod().equals("POST") && request.getRequestURI().equals("/quotes")) {
                     events.saveOnce(email, EventStore.FIRST_QUOTE);
                 }
+                // Funnel step 4: they placed an order. Failed attempts never get this far.
+                if (request.getMethod().equals("POST") && request.getRequestURI().equals("/orders")) {
+                    events.saveOnce(email, EventStore.FIRST_ORDER);
+                }
             }
         });
     }
