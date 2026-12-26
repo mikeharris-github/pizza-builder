@@ -44,6 +44,6 @@ UPDATE verifications SET needs = 'idNumber' WHERE status = 'needs_info' AND need
 -- api_keys says what someone has now. This table says what they did, and when.
 CREATE TABLE IF NOT EXISTS events (
     email       VARCHAR(320) NOT NULL,                         -- who (saved in lowercase)
-    name        VARCHAR(40) NOT NULL,                          -- what: signed_up or first_call
+    name        VARCHAR(40) NOT NULL,                          -- what: signed_up, first_call or first_quote
     happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL   -- when (filled in automatically)
 );

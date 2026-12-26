@@ -15,6 +15,7 @@ public class EventStore {
 
     static final String SIGNED_UP = "signed_up";
     static final String FIRST_CALL = "first_call";
+    static final String FIRST_QUOTE = "first_quote";
 
     private final JdbcClient database;
 

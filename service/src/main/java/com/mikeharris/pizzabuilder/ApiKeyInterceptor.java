@@ -50,6 +50,10 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
             // Skip anyone who signed up before we tracked sign-ups: we don't know when they really started.
             if (events.has(email, EventStore.SIGNED_UP)) {
                 events.saveOnce(email, EventStore.FIRST_CALL);
+                // Funnel step 3: they created a quote. Looking one up (GET) doesn't count.
+                if (request.getMethod().equals("POST") && request.getRequestURI().equals("/quotes")) {
+                    events.saveOnce(email, EventStore.FIRST_QUOTE);
+                }
             }
         });
     }
