@@ -26,9 +26,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException e,
                                                   HttpServletRequest request) {
         String path = request.getRequestURI();
-        String example = path.equals("/developers") || path.equals("/sign-in-links")
-                ? "{\"email\": \"dev@example.com\"}"
-                : "{\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}";
+        // Show an example that fits the endpoint, so following our advice actually works.
+        String example = switch (path) {
+            case "/developers", "/sign-in-links" -> "{\"email\": \"dev@example.com\"}";
+            case "/orders" -> "{\"quoteId\": \"qt_8f3k2m\"}";
+            default -> "{\"size\": \"large\", \"crust\": \"pan\", \"toppings\": [\"pepperoni\"]}";
+        };
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiError(
                 "invalid_json",
                 "We couldn't read the request body as JSON.",
