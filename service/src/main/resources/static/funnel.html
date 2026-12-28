@@ -18,7 +18,7 @@
   <!-- Hidden until the numbers arrive -->
   <section id="content" hidden>
     <table>
-      <thead><tr><th>Step</th><th>Developers</th><th>Share of sign-ups</th></tr></thead>
+      <thead><tr><th>Step</th><th>Developers</th><th>Share of sign-ups</th><th>Share of previous step</th></tr></thead>
       <tbody id="steps"></tbody>
     </table>
     <p><strong>Typical time to first call:</strong> <span id="time"></span></p>
@@ -50,12 +50,20 @@
           find("error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
           return;
         }
-        const steps = [["Signed up", body.signedUp], ["Made a first call", body.firstCall]];
+        const steps = [
+          ["Signed up", body.signedUp],
+          ["Made a first call", body.firstCall],
+          ["Got a first quote", body.firstQuote],
+          ["Placed a first order", body.firstOrder],
+        ];
+        let previous = null;  // the count from the row above; the first row has none
         for (const [name, count] of steps) {
           const row = find("steps").insertRow();
           row.insertCell().textContent = name;
           row.insertCell().textContent = count;
           row.insertCell().textContent = share(count, body.signedUp);
+          row.insertCell().textContent = previous === null ? "–" : share(count, previous);
+          previous = count;
         }
         find("time").textContent = describeTime(body.medianSecondsToFirstCall);
         find("content").hidden = false;

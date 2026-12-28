@@ -18,6 +18,8 @@ public class FunnelService {
         return new Funnel(
                 events.count(EventStore.SIGNED_UP),
                 events.count(EventStore.FIRST_CALL),
+                events.count(EventStore.FIRST_QUOTE),
+                events.count(EventStore.FIRST_ORDER),
                 median(events.secondsBetween(EventStore.SIGNED_UP, EventStore.FIRST_CALL)));
     }
 
