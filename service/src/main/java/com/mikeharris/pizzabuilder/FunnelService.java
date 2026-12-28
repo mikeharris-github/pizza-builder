@@ -20,7 +20,8 @@ public class FunnelService {
                 events.count(EventStore.FIRST_CALL),
                 events.count(EventStore.FIRST_QUOTE),
                 events.count(EventStore.FIRST_ORDER),
-                median(events.secondsBetween(EventStore.SIGNED_UP, EventStore.FIRST_CALL)));
+                median(events.secondsBetween(EventStore.SIGNED_UP, EventStore.FIRST_CALL)),
+                events.countOrderErrors());
     }
 
     // The middle value. We use it instead of the average because one developer who comes back

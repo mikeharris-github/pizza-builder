@@ -24,6 +24,13 @@
     <p><strong>Typical time to first call:</strong> <span id="time"></span></p>
     <p>"Typical" is the median, or middle value, so one very slow developer doesn't skew it.
       It only includes developers who made a call.</p>
+
+    <h2>Failed orders</h2>
+    <p id="no-errors" hidden>No failed orders yet.</p>
+    <table id="errors-table" hidden>
+      <thead><tr><th>Error</th><th>Status</th><th>Attempts</th><th>Developers</th></tr></thead>
+      <tbody id="errors"></tbody>
+    </table>
   </section>
 
   <script>
@@ -66,6 +73,14 @@
           previous = count;
         }
         find("time").textContent = describeTime(body.medianSecondsToFirstCall);
+        for (const { code, status, attempts, developers } of body.orderErrors) {
+          const row = find("errors").insertRow();
+          for (const value of [code ?? "No code", status, attempts, developers]) {
+            row.insertCell().textContent = value;
+          }
+        }
+        find("errors-table").hidden = body.orderErrors.length === 0;
+        find("no-errors").hidden = body.orderErrors.length > 0;
         find("content").hidden = false;
       } catch (problem) {
         find("error").textContent = "We couldn't load the funnel. Is the service still running?";

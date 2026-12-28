@@ -41,6 +41,19 @@ public class EventStore {
                 .update();
     }
 
+    // Failed orders added up by error, most common first.
+    // COUNT(*) counts every attempt. COUNT(DISTINCT email) counts each developer once.
+    public List<OrderErrorCount> countOrderErrors() {
+        return database.sql("SELECT code, status, COUNT(*) AS attempts, COUNT(DISTINCT email) AS developers "
+                        + "FROM order_errors GROUP BY code, status ORDER BY attempts DESC, code")
+                .query((row, number) -> new OrderErrorCount(
+                        row.getString("code"),
+                        row.getInt("status"),
+                        row.getInt("attempts"),
+                        row.getInt("developers")))
+                .list();
+    }
+
     // Has this developer reached this step before?
     public boolean has(String email, String name) {
         int matches = database.sql("SELECT COUNT(*) FROM events WHERE email = ? AND name = ?")
