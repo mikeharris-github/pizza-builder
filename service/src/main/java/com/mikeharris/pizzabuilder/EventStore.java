@@ -34,6 +34,13 @@ public class EventStore {
                 .update();
     }
 
+    // Saves a failed order. Unlike the steps above, every attempt gets its own row.
+    public void saveOrderError(String email, int status, String code) {
+        database.sql("INSERT INTO order_errors (email, status, code) VALUES (?, ?, ?)")
+                .params(sameCase(email), status, code)
+                .update();
+    }
+
     // Has this developer reached this step before?
     public boolean has(String email, String name) {
         int matches = database.sql("SELECT COUNT(*) FROM events WHERE email = ? AND name = ?")

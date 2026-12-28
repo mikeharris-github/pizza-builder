@@ -44,6 +44,7 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
             Exception problem) {
         boolean worked = problem == null && response.getStatus() >= 200 && response.getStatus() < 300;
         if (!worked) {
+            saveFailedOrder(request, response, problem);
             return;
         }
         apiKeys.findEmail(request.getHeader(HEADER)).ifPresent(email -> {
@@ -58,6 +59,23 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                 if (request.getMethod().equals("POST") && request.getRequestURI().equals("/orders")) {
                     events.saveOnce(email, EventStore.FIRST_ORDER);
                 }
+            }
+        });
+    }
+
+    // Saves every failed order, not just the first, so we can see where developers get stuck.
+    private void saveFailedOrder(HttpServletRequest request, HttpServletResponse response, Exception problem) {
+        if (!request.getMethod().equals("POST") || !request.getRequestURI().equals("/orders")) {
+            return;
+        }
+        // The note ApiExceptionHandler left. Empty (null) means it isn't one of our own errors.
+        String code = (String) request.getAttribute(ApiExceptionHandler.ERROR_CODE);
+        // If our code crashed, the 500 status hasn't been set yet, so fill it in.
+        int status = problem != null ? 500 : response.getStatus();
+        apiKeys.findEmail(request.getHeader(HEADER)).ifPresent(email -> {
+            // The same rule as the funnel: only developers whose sign-up we tracked.
+            if (events.has(email, EventStore.SIGNED_UP)) {
+                events.saveOrderError(email, status, code);
             }
         });
     }

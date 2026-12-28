@@ -47,3 +47,11 @@ CREATE TABLE IF NOT EXISTS events (
     name        VARCHAR(40) NOT NULL,                          -- what: signed_up, first_call, first_quote or first_order
     happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL   -- when (filled in automatically)
 );
+
+-- Failed orders: one row for every attempt, so five errors from one developer are five rows.
+CREATE TABLE IF NOT EXISTS order_errors (
+    email       VARCHAR(320) NOT NULL,                         -- who (saved in lowercase)
+    status      INT NOT NULL,                                  -- like 404. 500s are our fault, not theirs
+    code        VARCHAR(40),                                   -- like quote_not_found. Empty if it isn't one of ours
+    happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL   -- when (filled in automatically)
+);

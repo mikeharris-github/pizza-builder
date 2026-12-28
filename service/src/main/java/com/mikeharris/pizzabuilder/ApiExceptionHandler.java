@@ -15,9 +15,14 @@ import jakarta.servlet.http.HttpServletRequest;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    // The name of the note we leave on a request to say which error it got.
+    // ApiKeyInterceptor reads it afterwards, to save failed orders.
+    static final String ERROR_CODE = "pizza.errorCode";
+
     // Rule broken in the business logic (too many toppings, unknown topping...).
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ApiError> handleApiException(ApiException e) {
+    public ResponseEntity<ApiError> handleApiException(ApiException e, HttpServletRequest request) {
+        request.setAttribute(ERROR_CODE, e.getError().code());
         return ResponseEntity.status(e.getStatus()).body(e.getError());
     }
 
@@ -25,6 +30,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException e,
                                                   HttpServletRequest request) {
+        request.setAttribute(ERROR_CODE, "invalid_json");
         String path = request.getRequestURI();
         // Show an example that fits the endpoint, so following our advice actually works.
         String example = switch (path) {
