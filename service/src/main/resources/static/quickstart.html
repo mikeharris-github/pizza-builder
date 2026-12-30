@@ -26,19 +26,38 @@
 
   <!-- STEP 1: sign up. Funnel step: signed_up -->
   <h2>1. Get a sandbox key</h2>
-  <p>Demo only: use a made-up email, like dev@example.com.</p>
-  <form id="signup-form" novalidate>
-    <label for="email">Email</label><br>
-    <input id="email" type="email" autocomplete="off">
-    <button type="submit">Get my key</button>
-  </form>
+  <!-- One of these two shows, depending on whether you're signed in -->
+  <div id="signed-in" hidden>
+    <p>You're signed in as <strong id="my-email"></strong>, so there's nothing to fill in.</p>
+    <button id="new-key" type="button">Create a new key</button>
+  </div>
+  <div id="signed-out" hidden>
+    <p>Demo only: use a made-up email, like dev@example.com.</p>
+    <form id="signup-form" novalidate>
+      <label for="email">Email</label><br>
+      <input id="email" type="email" autocomplete="off">
+      <button type="submit">Get my key</button>
+    </form>
+  </div>
   <p id="signup-error" class="error" role="alert"></p>
+
+  <!-- For anyone who saved a key earlier. We can't look it up: we only keep a scrambled copy. -->
+  <form id="have-key-form" novalidate>
+    <label for="my-key">Already have a key? Paste it here</label><br>
+    <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Use this key</button>
+  </form>
+  <p id="my-key-error" class="error" role="alert"></p>
 
   <!-- STEPS 2 TO 4: hidden until the developer has a key -->
   <div id="after-key" hidden>
-    <p>Your key. Copy it now, because we can't show it to you again.</p>
-    <pre id="key"></pre>
-    <button id="copy-key" type="button">Copy key</button>
+    <!-- Only for a key we just made. Someone who pasted a key already has it. -->
+    <div id="created-key">
+      <p>Your new key. Copy it now, because we can't show it to you again.</p>
+      <pre id="key"></pre>
+      <button id="copy-key" type="button">Copy key</button>
+    </div>
+    <p id="pasted-key" role="status"></p>
 
     <!-- STEP 2: a button, for a quick first win. Funnel step: first_call -->
     <h2>2. Test your key</h2>
@@ -73,9 +92,9 @@
 
     <h2>What's next?</h2>
     <ul>
-      <li><a href="https://github.com/mikeharris-github/pizza-builder#endpoints">See every endpoint</a></li>
-      <li><a href="https://github.com/mikeharris-github/pizza-builder#errors">Handle errors</a></li>
-      <li><a href="https://github.com/mikeharris-github/pizza-builder#use-it-from-an-ai-assistant-mcp-server">Let an AI assistant order for you</a></li>
+      <li><a href="/pizza-builder.html#endpoints">See every endpoint</a></li>
+      <li><a href="/pizza-builder.html#errors">Handle errors</a></li>
+      <li><a href="/pizza-builder.html#ai">Let an AI assistant order for you</a></li>
       <li><a href="/signin.html">Sign in to see your keys</a></li>
     </ul>
   </div>
@@ -133,36 +152,70 @@
       find("order-response").hidden = true;
     };
 
-    // STEP 1
-    find("signup-form").addEventListener("submit", async (event) => {
-      event.preventDefault(); // stay on this page instead of reloading it
+    // Puts a key into steps 2 to 4, and clears anything left over from an earlier key.
+    const useKey = (key, isNew) => {
+      apiKey = key;
+      find("signup-error").textContent = "";
+      find("my-key-error").textContent = "";
+      find("key").textContent = isNew ? key : "";
+      find("created-key").hidden = !isNew;
+      find("pasted-key").textContent = isNew ? "" : "Got it. Your key is filled in below. Test it to make sure it works.";
+      find("quote-command").textContent = curlFor("/quotes", PIZZA);
+      for (const step of ["test", "quote"]) {
+        find(`${step}-message`).textContent = "";
+        find(`${step}-response`).hidden = true;
+      }
+      find("quote-text").value = "";
+      find("quote-text-error").textContent = "";
+      useQuote("");
+      find("after-key").hidden = false;
+    };
+
+    // STEP 1: signing up and asking for another key are the same request.
+    const createKey = async (email) => {
       find("signup-error").textContent = "";
       try {
         const response = await fetch("/developers", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: find("email").value })
+          body: JSON.stringify({ email })
         });
         const body = await response.json();
         if (!response.ok) {
           find("signup-error").textContent = explain(body);
           return;
         }
-        apiKey = body.apiKey;
-        find("key").textContent = apiKey;
-        find("quote-command").textContent = curlFor("/quotes", PIZZA);
-        // Clear anything left over from an earlier key.
-        for (const step of ["test", "quote"]) {
-          find(`${step}-message`).textContent = "";
-          find(`${step}-response`).hidden = true;
-        }
-        find("quote-text").value = "";
-        find("quote-text-error").textContent = "";
-        useQuote("");
-        find("after-key").hidden = false;
+        useKey(body.apiKey, true);
       } catch (problem) {
         find("signup-error").textContent = NO_ANSWER;
       }
+    };
+
+    // Signed in: we know the email, so one click is enough. Signed out: ask for it.
+    session.then((me) => {
+      find("signed-in").hidden = me === null;
+      find("signed-out").hidden = me !== null;
+      if (me) {
+        find("my-email").textContent = me.email;
+        find("new-key").addEventListener("click", () => createKey(me.email));
+      }
+    });
+    find("signup-form").addEventListener("submit", (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      createKey(find("email").value);
+    });
+
+    // Already have a key: catch a bad paste here, before it gets into the commands.
+    // Step 2 is what checks that the service knows the key.
+    find("have-key-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const key = find("my-key").value.trim();
+      if (!/^pb_(test|prod)_[A-Za-z0-9_-]+$/.test(key)) {
+        find("my-key-error").textContent =
+          "That doesn't look like a whole key. It starts with pb_test_ and has no spaces or quotes.";
+        return;
+      }
+      useKey(key, false);
     });
 
     // STEP 2

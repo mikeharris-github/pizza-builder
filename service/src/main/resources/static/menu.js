@@ -4,14 +4,18 @@ const PORTAL_NAME = "Mike's Developer Portal";
 
 const MENU = [
   ["Home", "/"],
+  ["Pizza Builder", "/pizza-builder.html"],
   ["Quickstart", "/quickstart.html"],
   ["Dashboard", "/dashboard.html"],
   ["Sign in", "/signin.html"],
 ];
 
-// Is this person signed in? The browser sends the session cookie by itself, and the service
-// answers 401 if there isn't a valid one. Pages can use this too: signedIn.then((yes) => ...)
-const signedIn = fetch("/my-keys").then((response) => response.ok).catch(() => false);
+// Who is signed in? The browser sends the session cookie by itself, and the service answers
+// 401 if there isn't a valid one. Pages can use these too:
+//   session.then((me) => ...)    me.email, or null if nobody is signed in
+//   signedIn.then((yes) => ...)  just true or false
+const session = fetch("/my-keys").then((response) => response.ok ? response.json() : null).catch(() => null);
+const signedIn = session.then((me) => me !== null);
 
 // Each page loads this file first thing inside <body>, so the menu lands at the top.
 // The braces keep these names from clashing with the page's own code.
@@ -22,6 +26,7 @@ const signedIn = fetch("/my-keys").then((response) => response.ok).catch(() => f
 
   const name = document.createElement("strong");
   name.textContent = PORTAL_NAME;
+  name.style.flexBasis = "100%"; // its own line, so the links fit below it
   menu.append(name);
 
   for (const [label, address] of MENU) {

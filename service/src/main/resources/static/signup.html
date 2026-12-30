@@ -15,16 +15,22 @@
 <body>
   <script src="/menu.js"></script>
   <h1>Get your sandbox key</h1>
-  <p>Demo only: use a made-up email, like dev@example.com.</p>
 
-  <!-- PART 1: sign up -->
-  <form id="signup-form" novalidate>
-    <label for="email">Email</label><br>
-    <input id="email" type="email" autocomplete="off">
-    <button type="submit">Get my key</button>
-  </form>
+  <!-- PART 1: one of these two shows, depending on whether you're signed in -->
+  <div id="signed-in" hidden>
+    <p>You're signed in as <strong id="my-email"></strong>, so there's nothing to fill in.</p>
+    <button id="new-key" type="button">Create a new key</button>
+  </div>
+  <div id="signed-out" hidden>
+    <p>Demo only: use a made-up email, like dev@example.com.</p>
+    <form id="signup-form" novalidate>
+      <label for="email">Email</label><br>
+      <input id="email" type="email" autocomplete="off">
+      <button type="submit">Get my key</button>
+    </form>
+    <p>Already signed up? <a href="/signin.html">Sign in</a></p>
+  </div>
   <p id="signup-error" class="error" role="alert"></p>
-  <p>Already signed up? <a href="/signin.html">Sign in</a></p>
 
   <!-- PART 2: hidden until the developer has a key -->
   <section id="key-section" hidden>
@@ -60,14 +66,13 @@
     const NO_ANSWER = "We couldn't reach the service. Is it still running?";
 
     // SIGN UP: send the email to POST /developers and get a key back.
-    find("signup-form").addEventListener("submit", async (event) => {
-      event.preventDefault(); // stay on this page instead of reloading it
+    const createKey = async (email) => {
       find("signup-error").textContent = "";
       try {
         const response = await fetch("/developers", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: find("email").value })
+          body: JSON.stringify({ email })
         });
         const body = await response.json();
         if (!response.ok) {
@@ -85,6 +90,20 @@
       } catch (problem) {
         find("signup-error").textContent = NO_ANSWER;
       }
+    };
+
+    // Signed in: we know the email, so one click is enough. Signed out: ask for it.
+    session.then((me) => {
+      find("signed-in").hidden = me === null;
+      find("signed-out").hidden = me !== null;
+      if (me) {
+        find("my-email").textContent = me.email;
+        find("new-key").addEventListener("click", () => createKey(me.email));
+      }
+    });
+    find("signup-form").addEventListener("submit", (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      createKey(find("email").value);
     });
 
     // OPTION 1: call GET /sizes with the key in the x-api-key header.

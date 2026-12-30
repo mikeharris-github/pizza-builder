@@ -26,6 +26,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/menu.js",      // the menu every page shares
                         "/developers",   // sign-up: you don't have a key yet
                         "/signup.html",  // the sign-up page, for the same reason
+                        "/pizza-builder.html", // the Pizza Builder product page
                         "/quickstart.html", // the quickstart: you get your key there
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link
