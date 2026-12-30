@@ -23,6 +23,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/error",        // Spring's built-in error page
                         "/developers",   // sign-up: you don't have a key yet
                         "/signup.html",  // the sign-up page, for the same reason
+                        "/quickstart.html", // the quickstart: you get your key there
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link
                         "/signin.html",  // the sign-in page

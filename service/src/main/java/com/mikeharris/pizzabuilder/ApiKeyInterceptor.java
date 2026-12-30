@@ -31,6 +31,14 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         String key = request.getHeader(HEADER);
+        // Two different problems, so two different messages: no key at all, or a key we don't know.
+        if (key != null && !key.isBlank() && !apiKeys.isValid(key)) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, new ApiError(
+                    "invalid_api_key",
+                    "We got an API key, but it isn't one we recognize.",
+                    null,
+                    "Check that you copied the whole key, with no spaces or extra text. Lost it? Get a new one from POST /developers."));
+        }
         if (!apiKeys.isValid(key)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, new ApiError(
                     "invalid_api_key",

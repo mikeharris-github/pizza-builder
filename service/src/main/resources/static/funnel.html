@@ -86,7 +86,7 @@
         find("time").textContent = describeTime(body.medianSecondsToFirstCall);
         const sources = body.callSources;
         for (const [name, count] of [
-          ["\"Test my key\" button", sources.button],
+          ["A button on the portal", sources.button],
           ["Their own code", sources.ownCode],
           ["AI agent", sources.aiAgent],
         ]) {

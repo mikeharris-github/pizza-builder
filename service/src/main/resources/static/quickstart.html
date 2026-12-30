@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quickstart | Pizza Builder API</title>
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    input, button { font-size: 16px; padding: 8px 12px; }
+    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Order your first pizza</h1>
+  <p>Four steps: get a key, test it, get a quote, place the order. No real pizza, no real money.</p>
+
+  <!-- STEP 1: sign up. Funnel step: signed_up -->
+  <h2>1. Get a sandbox key</h2>
+  <p>Demo only: use a made-up email, like dev@example.com.</p>
+  <form id="signup-form" novalidate>
+    <label for="email">Email</label><br>
+    <input id="email" type="email" autocomplete="off">
+    <button type="submit">Get my key</button>
+  </form>
+  <p id="signup-error" class="error" role="alert"></p>
+
+  <!-- STEPS 2 TO 4: hidden until the developer has a key -->
+  <div id="after-key" hidden>
+    <p>Your key. Copy it now, because we can't show it to you again.</p>
+    <pre id="key"></pre>
+    <button id="copy-key" type="button">Copy key</button>
+
+    <!-- STEP 2: a button, for a quick first win. Funnel step: first_call -->
+    <h2>2. Test your key</h2>
+    <p>This asks the API for its pizza sizes.</p>
+    <button id="run-test" type="button">Test my key</button>
+    <p id="test-message" role="status"></p>
+    <pre id="test-response" hidden></pre>
+
+    <!-- STEP 3: curl first, button as the backup. Funnel step: first_quote -->
+    <h2>3. Get a quote</h2>
+    <p>Paste this into Terminal to price a large pan pizza. Your key is already in it. Nothing is ordered yet.</p>
+    <pre id="quote-command"></pre>
+    <button id="copy-quote" type="button">Copy command</button>
+    <p>Not using Terminal? <button id="run-quote" type="button">Run it here</button></p>
+    <p id="quote-message" role="status"></p>
+    <pre id="quote-response" hidden></pre>
+
+    <!-- STEP 4: the same, with the quote's id filled in. Funnel step: first_order -->
+    <h2>4. Place the order</h2>
+    <p>A quote is only a price. To order the pizza, send the quote's id within 15 minutes.</p>
+    <label for="quote-text">Paste the response from step 3. We'll find the id in it.</label><br>
+    <input id="quote-text" autocomplete="off">
+    <p id="quote-text-error" class="error" role="alert"></p>
+    <div id="order-section" hidden>
+      <p>Your order command, with your key and quote id already in it:</p>
+      <pre id="order-command"></pre>
+      <button id="copy-order" type="button">Copy command</button>
+      <p>Not using Terminal? <button id="run-order" type="button">Run it here</button></p>
+      <p id="order-message" role="status"></p>
+      <pre id="order-response" hidden></pre>
+    </div>
+
+    <h2>What's next?</h2>
+    <ul>
+      <li><a href="https://github.com/mikeharris-github/pizza-builder#endpoints">See every endpoint</a></li>
+      <li><a href="https://github.com/mikeharris-github/pizza-builder#errors">Handle errors</a></li>
+      <li><a href="https://github.com/mikeharris-github/pizza-builder#use-it-from-an-ai-assistant-mcp-server">Let an AI assistant order for you</a></li>
+      <li><a href="/signin.html">Sign in to see your keys</a></li>
+    </ul>
+  </div>
+
+  <script>
+    // The key lives only in this variable. Refresh the page and it's gone.
+    let apiKey = "";
+    let quoteId = "";
+
+    const PIZZA = { size: "large", crust: "pan", toppings: ["pepperoni", "jalapenos"] };
+    const NO_ANSWER = "We couldn't reach the service. Is it still running?";
+
+    const find = (id) => document.getElementById(id);
+
+    // Our API's errors say what went wrong and how to fix it, so show both.
+    const explain = (error) => [error.message, error.fix].filter(Boolean).join(" ");
+
+    // Builds a command that's ready to paste, so nobody has to edit inside the quotes.
+    const curlFor = (path, body) =>
+      `curl -X POST ${window.location.origin}${path} -H "x-api-key: ${apiKey}" `
+      + `-H "Content-Type: application/json" -d '${JSON.stringify(body)}'`;
+
+    // Sends a request from this page and shows the answer. Returns the answer if it worked.
+    // x-call-source tells us the call came from a button, not the developer's own code.
+    const run = async (step, path, body) => {
+      find(`${step}-response`).hidden = true;
+      const headers = { "x-api-key": apiKey, "x-call-source": "button" };
+      const options = { headers };
+      if (body) {
+        headers["Content-Type"] = "application/json";
+        options.method = "POST";
+        options.body = JSON.stringify(body);
+      }
+      try {
+        const response = await fetch(path, options);
+        const answer = await response.json();
+        find(`${step}-message`).textContent = response.ok
+          ? `It worked (${response.status}). Here's what came back:`
+          : `That didn't work (${response.status}). ${explain(answer)}`;
+        find(`${step}-response`).textContent = JSON.stringify(answer, null, 2);
+        find(`${step}-response`).hidden = false;
+        return response.ok ? answer : null;
+      } catch (problem) {
+        find(`${step}-message`).textContent = NO_ANSWER;
+        return null;
+      }
+    };
+
+    // Puts the quote's id into step 4. An empty id hides the order command.
+    const useQuote = (id) => {
+      quoteId = id;
+      find("order-section").hidden = !id;
+      find("order-command").textContent = id ? curlFor("/orders", { quoteId: id }) : "";
+      find("order-message").textContent = "";
+      find("order-response").hidden = true;
+    };
+
+    // STEP 1
+    find("signup-form").addEventListener("submit", async (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      find("signup-error").textContent = "";
+      try {
+        const response = await fetch("/developers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: find("email").value })
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          find("signup-error").textContent = explain(body);
+          return;
+        }
+        apiKey = body.apiKey;
+        find("key").textContent = apiKey;
+        find("quote-command").textContent = curlFor("/quotes", PIZZA);
+        // Clear anything left over from an earlier key.
+        for (const step of ["test", "quote"]) {
+          find(`${step}-message`).textContent = "";
+          find(`${step}-response`).hidden = true;
+        }
+        find("quote-text").value = "";
+        find("quote-text-error").textContent = "";
+        useQuote("");
+        find("after-key").hidden = false;
+      } catch (problem) {
+        find("signup-error").textContent = NO_ANSWER;
+      }
+    });
+
+    // STEP 2
+    find("run-test").addEventListener("click", () => run("test", "/sizes"));
+
+    // STEP 3: the button fills in step 4 by itself.
+    find("run-quote").addEventListener("click", async () => {
+      const quote = await run("quote", "/quotes", PIZZA);
+      if (quote) {
+        find("quote-text").value = quote.id;
+        find("quote-text-error").textContent = "";
+        useQuote(quote.id);
+      }
+    });
+
+    // STEP 4: this page can't see Terminal, so the developer pastes the answer
+    // and we pick out the id. Pasting only the id works too.
+    find("quote-text").addEventListener("input", () => {
+      const text = find("quote-text").value;
+      const match = text.match(/qt_[A-Za-z0-9]+/);
+      find("quote-text-error").textContent =
+        text.trim() && !match ? "We couldn't find a quote id there. It starts with qt_." : "";
+      useQuote(match ? match[0] : "");
+    });
+    find("run-order").addEventListener("click", () => run("order", "/orders", { quoteId }));
+
+    // COPY BUTTONS: put the text on the clipboard and say so.
+    const copyFrom = (buttonId, textId) => {
+      const button = find(buttonId);
+      const label = button.textContent;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(find(textId).textContent);
+          button.textContent = "Copied";
+        } catch (problem) {
+          button.textContent = "Select the text to copy it";
+        }
+        setTimeout(() => { button.textContent = label; }, 1500);
+      });
+    };
+    copyFrom("copy-key", "key");
+    copyFrom("copy-quote", "quote-command");
+    copyFrom("copy-order", "order-command");
+  </script>
+</body>
+</html>
