@@ -1,0 +1,72 @@
+// The portal's name and menu, shared by every page. To rename the portal or change
+// the menu, edit this file only.
+const PORTAL_NAME = "Mike's Developer Portal";
+
+const MENU = [
+  ["Home", "/"],
+  ["Quickstart", "/quickstart.html"],
+  ["Dashboard", "/dashboard.html"],
+  ["Sign in", "/signin.html"],
+];
+
+// Is this person signed in? The browser sends the session cookie by itself, and the service
+// answers 401 if there isn't a valid one. Pages can use this too: signedIn.then((yes) => ...)
+const signedIn = fetch("/my-keys").then((response) => response.ok).catch(() => false);
+
+// Each page loads this file first thing inside <body>, so the menu lands at the top.
+// The braces keep these names from clashing with the page's own code.
+{
+  const menu = document.createElement("nav");
+  menu.setAttribute("aria-label", "Portal");
+  menu.style.cssText = "display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1px solid #ccc;";
+
+  const name = document.createElement("strong");
+  name.textContent = PORTAL_NAME;
+  menu.append(name);
+
+  for (const [label, address] of MENU) {
+    const link = document.createElement("a");
+    link.textContent = label;
+    link.href = address;
+    // Marks the page you're on, for screen readers and with bold text.
+    if (window.location.pathname === address) {
+      link.setAttribute("aria-current", "page");
+      link.style.fontWeight = "bold";
+    }
+    // "Sign in" stays hidden until we know you're signed out, so it never flashes by.
+    if (address === "/signin.html") {
+      link.hidden = true;
+      signedIn.then((yes) => { link.hidden = yes; });
+    }
+    menu.append(link);
+  }
+
+  // SIGN OUT: only shows when you're signed in. The service deletes the session,
+  // then we go to the home page.
+  const signOut = document.createElement("button");
+  signOut.type = "button";
+  signOut.textContent = "Sign out";
+  signOut.hidden = true;
+  signedIn.then((yes) => { signOut.hidden = !yes; });
+
+  const signOutError = document.createElement("span");
+  signOutError.setAttribute("role", "alert");
+  signOutError.style.color = "#b00020";
+
+  signOut.addEventListener("click", async () => {
+    signOutError.textContent = "";
+    try {
+      const response = await fetch("/sign-out", { method: "POST" });
+      if (!response.ok) {
+        signOutError.textContent = "We couldn't sign you out. Please try again.";
+        return;
+      }
+      window.location.replace("/");
+    } catch (problem) {
+      signOutError.textContent = "We couldn't sign you out. Is the service still running?";
+    }
+  });
+  menu.append(signOut, signOutError);
+
+  document.body.prepend(menu);
+}

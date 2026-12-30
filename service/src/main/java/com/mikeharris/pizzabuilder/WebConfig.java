@@ -21,6 +21,9 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")      // every endpoint
                 .excludePathPatterns(
                         "/error",        // Spring's built-in error page
+                        "/",             // the home page
+                        "/index.html",   // the home page's file, which Spring shows at "/"
+                        "/menu.js",      // the menu every page shares
                         "/developers",   // sign-up: you don't have a key yet
                         "/signup.html",  // the sign-up page, for the same reason
                         "/quickstart.html", // the quickstart: you get your key there

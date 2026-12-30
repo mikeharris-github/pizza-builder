@@ -12,6 +12,7 @@
   </style>
 </head>
 <body>
+  <script src="/menu.js"></script>
   <h1>Sign in</h1>
   <p>Enter the email you signed up with. You'll get a one-time link, so there's no password.</p>
 
@@ -28,6 +29,11 @@
 
   <script>
     const find = (id) => document.getElementById(id);
+
+    // Already signed in? There's nothing to do here, so go straight to the dashboard.
+    signedIn.then((yes) => {
+      if (yes) window.location.replace("/dashboard.html");
+    });
 
     // A sign-in link that didn't work brings you back here, with the result in the address.
     const result = new URLSearchParams(window.location.search).get("result");

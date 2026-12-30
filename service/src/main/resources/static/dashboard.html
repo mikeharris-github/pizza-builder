@@ -13,6 +13,7 @@
   </style>
 </head>
 <body>
+  <script src="/menu.js"></script>
   <h1>Dashboard</h1>
   <p id="error" class="error" role="alert"></p>
 
@@ -33,7 +34,6 @@
       <tbody id="production-keys"></tbody>
     </table>
     <p><a id="next-step" href="/production-key.html"></a></p>
-    <button id="sign-out" type="button">Sign out</button>
   </section>
 
   <script>
@@ -84,21 +84,6 @@
       }
     };
     loadDashboard();
-
-    // SIGN OUT: the service deletes the session, then we go back to the sign-in page.
-    find("sign-out").addEventListener("click", async () => {
-      find("error").textContent = "";
-      try {
-        const response = await fetch("/sign-out", { method: "POST" });
-        if (!response.ok) {
-          find("error").textContent = "We couldn't sign you out. Please try again.";
-          return;
-        }
-        window.location.replace("/signin.html");
-      } catch (problem) {
-        find("error").textContent = "We couldn't sign you out. Is the service still running?";
-      }
-    });
   </script>
 </body>
 </html>
