@@ -25,6 +25,17 @@
     <p>"Typical" is the median, or middle value, so one very slow developer doesn't skew it.
       It only includes developers who made a call.</p>
 
+    <h2>Where calls come from</h2>
+    <p id="no-sources" hidden>No calls with a source yet.</p>
+    <div id="sources-section" hidden>
+      <table>
+        <thead><tr><th>Source</th><th>Developers</th><th>Share of developers</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table>
+      <p>Out of <span id="source-total"></span> since we started tracking sources.
+        Someone can use more than one source, so the shares can add up to more than 100%.</p>
+    </div>
+
     <h2>Failed orders</h2>
     <p id="no-errors" hidden>No failed orders yet.</p>
     <table id="errors-table" hidden>
@@ -73,6 +84,21 @@
           previous = count;
         }
         find("time").textContent = describeTime(body.medianSecondsToFirstCall);
+        const sources = body.callSources;
+        for (const [name, count] of [
+          ["\"Test my key\" button", sources.button],
+          ["Their own code", sources.ownCode],
+          ["AI agent", sources.aiAgent],
+        ]) {
+          const row = find("sources").insertRow();
+          row.insertCell().textContent = name;
+          row.insertCell().textContent = count;
+          row.insertCell().textContent = share(count, sources.developers);
+        }
+        find("source-total").textContent =
+          `${sources.developers} developer${sources.developers === 1 ? "" : "s"} who made a call`;
+        find("sources-section").hidden = sources.developers === 0;
+        find("no-sources").hidden = sources.developers > 0;
         for (const { code, status, attempts, developers } of body.orderErrors) {
           const row = find("errors").insertRow();
           for (const value of [code ?? "No code", status, attempts, developers]) {

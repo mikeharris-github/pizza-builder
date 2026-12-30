@@ -91,10 +91,13 @@
       find("test-response").hidden = true;
       // Show the request too, so the developer can see exactly what was sent.
       find("test-request").textContent =
-        `GET ${window.location.origin}/sizes\nx-api-key: ${apiKey}`;
+        `GET ${window.location.origin}/sizes\nx-api-key: ${apiKey}\nx-call-source: button`;
       find("test-request-section").hidden = false;
       try {
-        const response = await fetch("/sizes", { headers: { "x-api-key": apiKey } });
+        // x-call-source tells us this call came from the button, not the developer's own code.
+        const response = await fetch("/sizes", {
+          headers: { "x-api-key": apiKey, "x-call-source": "button" }
+        });
         const body = await response.json();
         find("test-message").textContent = response.ok
           ? `Your key works (${response.status}). Here's what came back:`

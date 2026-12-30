@@ -21,6 +21,11 @@ public class FunnelService {
                 events.count(EventStore.FIRST_QUOTE),
                 events.count(EventStore.FIRST_ORDER),
                 median(events.secondsBetween(EventStore.SIGNED_UP, EventStore.FIRST_CALL)),
+                new CallSources(
+                        events.countAllSources(),
+                        events.countSource(EventStore.BUTTON),
+                        events.countSource(EventStore.OWN_CODE),
+                        events.countSource(EventStore.AI_AGENT)),
                 events.countOrderErrors());
     }
 

@@ -18,6 +18,11 @@ public class EventStore {
     static final String FIRST_QUOTE = "first_quote";
     static final String FIRST_ORDER = "first_order";
 
+    // Where a call came from.
+    static final String BUTTON = "button";
+    static final String AI_AGENT = "ai_agent";
+    static final String OWN_CODE = "own_code";
+
     private final JdbcClient database;
 
     public EventStore(JdbcClient database) {
@@ -32,6 +37,35 @@ public class EventStore {
         database.sql("INSERT INTO events (email, name) VALUES (?, ?)")
                 .params(sameCase(email), name)
                 .update();
+    }
+
+    // Saves the first call from this source, unless the developer already has one.
+    public void saveSourceOnce(String email, String source) {
+        int matches = database.sql("SELECT COUNT(*) FROM call_sources WHERE email = ? AND source = ?")
+                .params(sameCase(email), source)
+                .query(Integer.class)
+                .single();
+        if (matches > 0) {
+            return;
+        }
+        database.sql("INSERT INTO call_sources (email, source) VALUES (?, ?)")
+                .params(sameCase(email), source)
+                .update();
+    }
+
+    // How many developers have called from this source? The table holds one row per developer per source.
+    public int countSource(String source) {
+        return database.sql("SELECT COUNT(*) FROM call_sources WHERE source = ?")
+                .param(source)
+                .query(Integer.class)
+                .single();
+    }
+
+    // How many developers have called from any source? DISTINCT counts each person once.
+    public int countAllSources() {
+        return database.sql("SELECT COUNT(DISTINCT email) FROM call_sources")
+                .query(Integer.class)
+                .single();
     }
 
     // Saves a failed order. Unlike the steps above, every attempt gets its own row.

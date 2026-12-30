@@ -48,6 +48,15 @@ CREATE TABLE IF NOT EXISTS events (
     happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL   -- when (filled in automatically)
 );
 
+-- Where each developer's calls come from: one row the first time they call from each source.
+-- So someone who clicks "Test my key" on Monday and calls from their own code on Wednesday has two rows.
+CREATE TABLE IF NOT EXISTS call_sources (
+    email       VARCHAR(320) NOT NULL,                         -- who (saved in lowercase)
+    source      VARCHAR(20) NOT NULL,                          -- where from: button, ai_agent or own_code
+    happened_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,  -- when (filled in automatically)
+    PRIMARY KEY (email, source)                                -- never two rows for the same person and source
+);
+
 -- Failed orders: one row for every attempt, so five errors from one developer are five rows.
 CREATE TABLE IF NOT EXISTS order_errors (
     email       VARCHAR(320) NOT NULL,                         -- who (saved in lowercase)

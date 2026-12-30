@@ -1,3 +1,4 @@
+import os
 from typing import Annotated
 
 import httpx
@@ -8,7 +9,12 @@ from pydantic import Field
 mcp = MCPServer("pizza")
 
 PIZZA_API = "http://localhost:8080"
-API_KEY = "local-dev-key"
+# Your own key, from the PIZZA_API_KEY setting. Without one, use the shared demo key.
+# The demo key works, but it isn't tied to a developer, so its calls aren't tracked.
+API_KEY = os.environ.get("PIZZA_API_KEY") or "local-dev-key"
+
+# Tells the API these calls came from an AI agent, not a developer's own code.
+CALL_SOURCE = "ai_agent"
 
 # Hints that tell the AI app what kind of tool this is, so it can decide when to
 # ask the person first. They're only hints: the hard rules (a quote is single-use
@@ -25,7 +31,7 @@ def call_api(method: str, path: str, body: dict | None = None) -> str:
         response = httpx.request(
             method,
             f"{PIZZA_API}{path}",
-            headers={"x-api-key": API_KEY},
+            headers={"x-api-key": API_KEY, "x-call-source": CALL_SOURCE},
             json=body,
             timeout=5,
         )

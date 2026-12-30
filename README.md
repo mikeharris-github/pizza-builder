@@ -329,6 +329,16 @@ The API can't tell whether a person actually said yes. That step depends on the 
 
 If the file already has other servers, add `pizza` next to them, with a comma between entries. If the app can't find `uv`, use its full path (find it with `which uv`). Quit the app before editing, since it also writes to this file.
 
+**Optional: use your own key.** The server uses the shared demo key unless you give it one. To use yours, [sign up for a sandbox key](#get-your-own-key), then add an `env` block to the `pizza` entry, after `args`:
+
+```json
+"env": {
+  "PIZZA_API_KEY": "pb_test_EXAMPLE"
+}
+```
+
+With your own key, the funnel page (`http://localhost:8080/funnel.html`) counts these calls as coming from an AI agent. Calls with the demo key aren't counted, because it doesn't belong to one developer. Keep your key in this file, not in the repo.
+
 **2. Restart the Claude app** (quit and reopen). It starts the server and reads its list of tools.
 
 **3. Try it.** Ask Claude: "What toppings can I put on a pizza?" or "Order me a large pan pizza with pepperoni and jalapeños." For the order, Claude should show you the price and wait for your yes.

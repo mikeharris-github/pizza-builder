@@ -14,6 +14,10 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     static final String HEADER = "x-api-key";
 
+    // An optional label saying where the call came from. Anyone can send it or leave it off,
+    // so it's for learning how people onboard, never for security.
+    static final String SOURCE_HEADER = "x-call-source";
+
     private final ApiKeyStore apiKeys;
     private final EventStore events;
 
@@ -51,6 +55,7 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
             // Skip anyone who signed up before we tracked sign-ups: we don't know when they really started.
             if (events.has(email, EventStore.SIGNED_UP)) {
                 events.saveOnce(email, EventStore.FIRST_CALL);
+                events.saveSourceOnce(email, sourceOf(request));
                 // Funnel step 3: they created a quote. Looking one up (GET) doesn't count.
                 if (request.getMethod().equals("POST") && request.getRequestURI().equals("/quotes")) {
                     events.saveOnce(email, EventStore.FIRST_QUOTE);
@@ -61,6 +66,15 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                 }
             }
         });
+    }
+
+    // Only the two labels we know count. No label, or one we don't recognize, means the developer's own code.
+    private String sourceOf(HttpServletRequest request) {
+        String label = request.getHeader(SOURCE_HEADER);
+        if (EventStore.BUTTON.equals(label) || EventStore.AI_AGENT.equals(label)) {
+            return label;
+        }
+        return EventStore.OWN_CODE;
     }
 
     // Saves every failed order, not just the first, so we can see where developers get stuck.
