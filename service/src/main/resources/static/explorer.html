@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API explorer | Pizza Builder API</title>
+  <!-- Swagger UI: a free tool that turns an API spec into a page where you can try each endpoint.
+       The version is fixed, and "integrity" makes the browser refuse the file if it was changed. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css"
+    integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
+  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    #key-form input, #key-form button { font-size: 16px; padding: 8px 12px; }
+    .error { color: #b00020; }
+    /* Parts of Swagger UI that repeat what this page already has: the title, server list and key box. */
+    #explorer .information-container, #explorer .scheme-container { display: none; }
+  </style>
+</head>
+<body>
+  <script src="/menu.js"></script>
+  <h1>API explorer</h1>
+  <p>Try the Pizza Builder API from this page. You'll send real requests to the demo service.</p>
+
+  <form id="key-form" novalidate>
+    <label for="my-key">1. Paste your sandbox key</label><br>
+    <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Use this key</button>
+  </form>
+  <p id="key-error" class="error" role="alert"></p>
+  <p id="key-message" role="status"></p>
+  <p>Don't have one? <a href="/signup.html">Get a sandbox key</a></p>
+
+  <p>2. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code>GET /sizes</code> is a good first one.</p>
+  <p id="explorer-error" class="error" role="alert"></p>
+  <div id="explorer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
+    integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>
+  <script>
+    const find = (id) => document.getElementById(id);
+
+    if (typeof SwaggerUIBundle === "undefined") {
+      find("explorer-error").textContent = "We couldn't load the explorer. Check your internet connection and refresh.";
+    } else {
+      // Everything below the key box comes from openapi.yaml, so it always matches the spec.
+      const explorer = SwaggerUIBundle({
+        url: "/openapi.yaml",
+        domNode: find("explorer"),
+        defaultModelsExpandDepth: -1, // hide the list of data shapes at the bottom
+        // These calls come from the portal, not the developer's own code, so label them.
+        requestInterceptor: (request) => {
+          if (!request.loadSpec) request.headers["x-call-source"] = "button";
+          return request;
+        },
+        // Leave that label out of the curl command shown on the page. Someone who copies it
+        // into Terminal is using their own code.
+        showMutatedRequest: false,
+      });
+
+      find("key-form").addEventListener("submit", (event) => {
+        event.preventDefault(); // stay on this page instead of reloading it
+        find("key-error").textContent = "";
+        find("key-message").textContent = "";
+        const key = find("my-key").value.trim();
+        if (!/^pb_(test|prod)_[A-Za-z0-9_-]+$/.test(key)) {
+          find("key-error").textContent =
+            "That doesn't look like a whole key. It starts with pb_test_ and has no spaces or quotes.";
+          return;
+        }
+        explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in openapi.yaml
+        find("key-message").textContent = "Got it. Your key will be sent with each request.";
+      });
+    }
+  </script>
+</body>
+</html>

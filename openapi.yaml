@@ -6,7 +6,8 @@ info:
   contact:
     name: Mike Harris
 servers:
-  - url: https://api.example.com/v1
+  - url: http://localhost:8080
+    description: The service running on your own computer
 security:
   - ApiKeyAuth: []
 paths:

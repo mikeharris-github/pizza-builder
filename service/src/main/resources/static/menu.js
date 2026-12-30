@@ -6,6 +6,7 @@ const MENU = [
   ["Home", "/"],
   ["Pizza Builder", "/pizza-builder.html"],
   ["Quickstart", "/quickstart.html"],
+  ["API explorer", "/explorer.html"],
   ["Dashboard", "/dashboard.html"],
   ["Sign in", "/signin.html"],
 ];

@@ -27,6 +27,8 @@ public class WebConfig implements WebMvcConfigurer {
                         "/developers",   // sign-up: you don't have a key yet
                         "/signup.html",  // the sign-up page, for the same reason
                         "/pizza-builder.html", // the Pizza Builder product page
+                        "/explorer.html", // the API explorer: it sends your key with each request it makes
+                        "/openapi.yaml", // the API spec, which the explorer reads
                         "/quickstart.html", // the quickstart: you get your key there
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link

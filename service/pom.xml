@@ -52,6 +52,32 @@
 
     <build>
         <plugins>
+            <!-- Copies openapi.yaml into the service, so the API explorer can read it.
+                 It's a copy made on every build: always edit the one in the main folder. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-api-spec</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/..</directory>
+                                    <includes>
+                                        <include>openapi.yaml</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Adds the "spring-boot:run" command that starts the service -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
