@@ -4,27 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Get verified for Pizza Builder</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    input, select, button { font-size: 16px; padding: 8px 12px; }
-    .notice { border: 2px solid #b26a00; padding: 12px 16px; }
-    .error { color: #b00020; }
+    .notice { border: 2px solid #b26a00; border-radius: 12px; background: #fff; padding: 14px 18px; }
   </style>
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Get verified for Pizza Builder</h1>
   <p id="error" class="error" role="alert"></p>
 
   <!-- Hidden until the service says who is signed in -->
-  <section id="content" hidden>
+  <div id="content" class="stack" hidden>
     <p class="notice"><strong>Demo only: don't enter real information.</strong> Make everything up.</p>
 
     <!-- INTRO: only shown before someone submits the form -->
-    <div id="intro">
+    <div id="intro" class="stack">
     <p>Pizza Builder places orders, so we check who you are before your production key works with it. Your sandbox key keeps working the whole time.</p>
 
+    <section class="card">
     <h2>What to expect</h2>
     <ol>
       <li><strong>Tell us who you are.</strong> About 2 minutes. You'll need a name, date of birth, home address and Social Security number. For a business, you'll also need its name, address and tax ID, and the details are for its owner. Make all of it up.</li>
@@ -33,22 +35,26 @@
       <li><strong>Go live.</strong> Once you're approved, your production key works with Pizza Builder.</li>
     </ol>
 
+    </section>
+
+    <section class="card">
     <!-- Individuals are checked with KYC, businesses with KYB. People using the page don't need those terms. -->
     <fieldset>
       <legend>Who will use Pizza Builder?</legend>
       <label><input type="radio" name="account-type" autocomplete="off" value="individual"> Just me (an individual)</label><br>
       <label><input type="radio" name="account-type" autocomplete="off" value="business"> My business</label>
     </fieldset>
+    </section>
     </div>
 
-    <form id="verify-form" novalidate hidden>
+    <form id="verify-form" class="card" novalidate hidden>
       <h2 id="form-heading" tabindex="-1">Verify your identity</h2>
       <p id="form-intro">Tell us about you, the person signing up. Not your business, and not your customers.</p>
 
       <!-- Only for businesses: is the business real? -->
-      <div id="business-part" hidden>
+      <div id="business-part" class="stack" hidden>
         <h3 id="business-heading">About the business</h3>
-        <div id="business-answers">
+        <div id="business-answers" class="stack">
           <p><label for="business-name">Business name</label><br>
             <input id="business-name" type="text" autocomplete="off" placeholder="Pat's Pizza LLC"></p>
           <p><label for="business-address">Business address (not a real one)</label><br>
@@ -68,14 +74,14 @@
       </div>
 
       <!-- About one person: you, or the owner of the business -->
-      <div id="person-part">
-      <div id="owner-intro" hidden>
+      <div id="person-part" class="stack">
+      <div id="owner-intro" class="stack" hidden>
         <h3>About the owner</h3>
         <p>The main owner of the business, usually someone who owns 25% or more.</p>
         <p><small>Demo shortcut: a real product would send the owner a private link to fill in this part themselves,
           so you'd never handle their personal details.</small></p>
       </div>
-      <div id="other-answers">
+      <div id="other-answers" class="stack">
       <p><label for="name">Full name</label><br>
         <input id="name" type="text" autocomplete="off" placeholder="Pat Pepperoni"></p>
       <p><label for="birth-date">Date of birth</label><br>
@@ -93,19 +99,19 @@
     <p id="form-error" class="error" role="alert"></p>
 
     <!-- RESULT: approved or rejected. The words are filled in below. -->
-    <div id="result" hidden>
+    <div id="result" class="card" hidden>
       <h2 id="result-heading" tabindex="-1"></h2>
       <p id="result-text"></p>
     </div>
 
-    <div id="start-over-section" hidden>
-      <hr>
+    <div id="start-over-section" class="card" hidden>
       <p>Demo only: clear your result and try a different one. Your production keys won't work with Pizza Builder until you're approved again. A real product wouldn't have this button.</p>
-      <button id="start-over" type="button">Start over</button>
+      <button id="start-over" class="secondary" type="button">Start over</button>
     </div>
-  </section>
+  </div>
 
   <p><a href="/dashboard.html">Back to dashboard</a></p>
+  </main>
 
   <script>
     const find = (id) => document.getElementById(id);

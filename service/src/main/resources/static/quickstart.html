@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quickstart | Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    input, button { font-size: 16px; padding: 8px 12px; }
-    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .error { color: #b00020; }
-  </style>
+  <title>Quickstart | Mike's Developer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Order your first pizza</h1>
   <p>You'll do four things:</p>
   <ol>
@@ -25,13 +23,14 @@
   <p>It's a demo, so there's no real pizza and no real money.</p>
 
   <!-- STEP 1: sign up. Funnel step: signed_up -->
+  <section class="card">
   <h2>1. Get a sandbox key</h2>
   <!-- One of these two shows, depending on whether you're signed in -->
-  <div id="signed-in" hidden>
+  <div id="signed-in" class="stack" hidden>
     <p>You're signed in as <strong id="my-email"></strong>, so there's nothing to fill in.</p>
     <button id="new-key" type="button">Create a new key</button>
   </div>
-  <div id="signed-out" hidden>
+  <div id="signed-out" class="stack" hidden>
     <p>Demo only: use a made-up email, like dev@example.com.</p>
     <form id="signup-form" novalidate>
       <label for="email">Email</label><br>
@@ -42,54 +41,67 @@
   <p id="signup-error" class="error" role="alert"></p>
 
   <!-- For anyone who saved a key earlier. We can't look it up: we only keep a scrambled copy. -->
-  <form id="have-key-form" novalidate>
+  <form id="have-key-form" class="divided" novalidate>
     <label for="my-key">Already have a key? Paste it here</label><br>
     <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button type="submit">Use this key</button>
+    <button type="submit" class="secondary">Use this key</button>
   </form>
   <p id="my-key-error" class="error" role="alert"></p>
+  </section>
 
   <!-- STEPS 2 TO 4: hidden until the developer has a key -->
-  <div id="after-key" hidden>
+  <div id="after-key" class="stack" hidden>
+    <section class="card">
     <!-- Only for a key we just made. Someone who pasted a key already has it. -->
-    <div id="created-key">
+    <div id="created-key" class="stack">
       <p>Your new key. Copy it now, because we can't show it to you again.</p>
       <pre id="key"></pre>
-      <button id="copy-key" type="button">Copy key</button>
+      <button id="copy-key" class="secondary" type="button">Copy key</button>
     </div>
     <p id="pasted-key" role="status"></p>
+    </section>
 
     <!-- STEP 2: a button, for a quick first win. Funnel step: first_call -->
+    <section class="card">
     <h2>2. Test your key</h2>
     <p>This asks the API for its pizza sizes.</p>
     <button id="run-test" type="button">Test my key</button>
     <p id="test-message" role="status"></p>
     <pre id="test-response" hidden></pre>
+    </section>
 
     <!-- STEP 3: curl first, button as the backup. Funnel step: first_quote -->
+    <section class="card">
     <h2>3. Get a quote</h2>
     <p>Paste this into Terminal to price a large pan pizza. Your key is already in it. Nothing is ordered yet.</p>
     <pre id="quote-command"></pre>
-    <button id="copy-quote" type="button">Copy command</button>
-    <p>Not using Terminal? <button id="run-quote" type="button">Run it here</button></p>
+    <button id="copy-quote" class="secondary" type="button">Copy command</button>
+    <p>Not using Terminal? <button id="run-quote" class="secondary" type="button">Run it here</button></p>
     <p id="quote-message" role="status"></p>
     <pre id="quote-response" hidden></pre>
+    </section>
 
     <!-- STEP 4: the same, with the quote's id filled in. Funnel step: first_order -->
+    <section class="card">
     <h2>4. Place the order</h2>
     <p>A quote is only a price. To order the pizza, send the quote's id within 15 minutes.</p>
+    <div>
     <label for="quote-text">Paste the response from step 3. We'll find the id in it.</label><br>
     <input id="quote-text" autocomplete="off">
+    </div>
     <p id="quote-text-error" class="error" role="alert"></p>
-    <div id="order-section" hidden>
+    <div id="order-section" class="stack" hidden>
       <p>Your order command, with your key and quote id already in it:</p>
       <pre id="order-command"></pre>
-      <button id="copy-order" type="button">Copy command</button>
-      <p>Not using Terminal? <button id="run-order" type="button">Run it here</button></p>
+      <button id="copy-order" class="secondary" type="button">Copy command</button>
+      <p>Not using Terminal? <button id="run-order" class="secondary" type="button">Run it here</button></p>
       <p id="order-message" role="status"></p>
       <pre id="order-response" hidden></pre>
     </div>
 
+    </section>
+
+    <section class="card">
     <h2>What's next?</h2>
     <ul>
       <li><a href="/pizza-builder.html#endpoints">See every endpoint</a></li>
@@ -97,7 +109,9 @@
       <li><a href="/pizza-builder.html#ai">Let an AI assistant order for you</a></li>
       <li><a href="/signin.html">Sign in to see your keys</a></li>
     </ul>
+    </section>
   </div>
+  </main>
 
   <script>
     // The key lives only in this variable. Refresh the page and it's gone.

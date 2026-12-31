@@ -24,27 +24,19 @@ const signedIn = session.then((me) => me !== null);
 {
   const menu = document.createElement("nav");
   menu.setAttribute("aria-label", "Portal");
-  // Pages that use the new design style the menu in portal.css. The rest still need these styles.
-  // Once every page uses portal.css, everything about "styled" can go.
-  const styled = document.querySelector('link[href="/portal.css"]') !== null;
-  menu.className = "portal-menu";
-  if (!styled) {
-    menu.style.cssText = "display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1px solid #ccc;";
-  }
+  menu.className = "portal-menu"; // portal.css styles it
 
   const name = document.createElement("strong");
   name.textContent = PORTAL_NAME;
-  if (!styled) name.style.flexBasis = "100%"; // its own line, so the links fit below it
   menu.append(name);
 
   for (const [label, address] of MENU) {
     const link = document.createElement("a");
     link.textContent = label;
     link.href = address;
-    // Marks the page you're on, for screen readers and with bold text.
+    // Marks the page you're on, for screen readers and for portal.css.
     if (window.location.pathname === address) {
       link.setAttribute("aria-current", "page");
-      if (!styled) link.style.fontWeight = "bold";
     }
     // "Sign in" stays hidden until we know you're signed out, so it never flashes by.
     if (address === "/signin.html") {

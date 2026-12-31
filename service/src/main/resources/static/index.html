@@ -4,41 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Developer portal</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    .button { display: inline-block; padding: 8px 16px; background: #1a4fa3; color: #fff; text-decoration: none; }
-    .product { border: 1px solid #ccc; padding: 4px 20px; margin-bottom: 20px; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
-  <h1 id="portal-name">Developer portal</h1>
-  <p>Get a key, make your first call and build something. There are two APIs here, and one key works for both.</p>
-  <p><a class="button" href="/quickstart.html">Get started</a></p>
-  <!-- One of these shows, depending on whether you're signed in -->
-  <p id="signed-out" hidden>Been here before? <a href="/signin.html">Sign in</a> to see your keys.</p>
-  <p id="signed-in" hidden>You're signed in. <a href="/dashboard.html">Go to your dashboard</a></p>
+  <header class="hero">
+    <div>
+      <div>
+        <h1 id="portal-name">Developer portal</h1>
+        <p>Get a key, make your first call and build something. There are two APIs here, and one key works for both.</p>
+        <div class="buttons">
+          <a class="button" href="/quickstart.html">Get started</a>
+          <!-- One of these shows, depending on whether you're signed in -->
+          <a id="signed-out" class="button secondary" href="/signin.html" hidden>Sign in</a>
+          <a id="signed-in" class="button secondary" href="/dashboard.html" hidden>Go to your dashboard</a>
+        </div>
+      </div>
+      <pre>curl "http://localhost:8080/stores?zip=60614" \
+  -H "x-api-key: pb_test_EXAMPLE"</pre>
+    </div>
+  </header>
 
-  <!-- One card per product. Copy this section to add the next one. -->
-  <h2>APIs</h2>
-  <section class="product">
-    <h3><a href="/pizza-builder.html">Pizza Builder</a></h3>
-    <p>Price a pizza and order it. It's a demo, so there's no real pizza and no real money.</p>
-    <ul>
-      <li><a href="/quickstart.html">Order your first pizza</a></li>
-      <li><a href="/pizza-builder.html#endpoints">See every endpoint</a></li>
-      <li><a href="/pizza-builder.html#ai">Use it from an AI assistant</a></li>
-    </ul>
-  </section>
-  <section class="product">
-    <h3><a href="/store-locator.html">Store Locator</a></h3>
-    <p>Find the pizza stores nearest to a zip code. All the stores are made up.</p>
-    <ul>
-      <li><a href="/store-locator.html#examples">See an example</a></li>
-      <li><a href="/store-locator.html#endpoints">See every endpoint</a></li>
-    </ul>
-  </section>
+  <!-- One card per product. Copy a section to add the next one. -->
+  <main class="simple wide">
+    <h2>APIs</h2>
+    <div class="columns">
+      <section class="card">
+        <h3><a href="/pizza-builder.html">Pizza Builder</a></h3>
+        <p>Price a pizza and order it. It's a demo, so there's no real pizza and no real money.</p>
+        <ul>
+          <li><a href="/quickstart.html">Order your first pizza</a></li>
+          <li><a href="/pizza-builder.html#endpoints">See every endpoint</a></li>
+          <li><a href="/pizza-builder.html#ai">Use it from an AI assistant</a></li>
+        </ul>
+      </section>
+      <section class="card">
+        <h3><a href="/store-locator.html">Store Locator</a></h3>
+        <p>Find the pizza stores nearest to a zip code. All the stores are made up.</p>
+        <ul>
+          <li><a href="/store-locator.html#examples">See an example</a></li>
+          <li><a href="/store-locator.html#endpoints">See every endpoint</a></li>
+          <li><a href="/explorer.html?api=store-locator">Try it in the API explorer</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
 
   <script>
     // The name comes from menu.js, so it only has to change in one place.

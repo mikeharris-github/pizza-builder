@@ -3,48 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>API explorer</title>
+  <title>API explorer | Mike's Developer Portal</title>
   <!-- Swagger UI: a free tool that turns an API spec into a page where you can try each endpoint.
        The version is fixed, and "integrity" makes the browser refuse the file if it was changed. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css"
     integrity="sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc" crossorigin="anonymous">
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    #key-form input, #key-form button { font-size: 16px; padding: 8px 12px; }
-    .error { color: #b00020; }
-    #apis { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 24px; }
-    #apis button { font: inherit; text-align: left; padding: 12px 18px; border: 2px solid #8a8e94; border-radius: 8px; background: #fff; color: #16171a; cursor: pointer; }
-    #apis button[aria-pressed="true"] { border-color: #1a4fa3; background: #1a4fa3; color: #fff; }
-    #apis small { display: block; }
+    #apis { display: flex; flex-wrap: wrap; gap: 12px; }
+    #apis button { text-align: left; padding: 12px 18px; border: 2px solid #8a8e94; background: #fff; color: var(--text); }
+    #apis button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    #apis small { display: block; font-weight: 400; }
+    #explorer { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 24px; }
     /* Parts of Swagger UI that repeat what this page already has: the title, server list and key box. */
     #explorer .information-container, #explorer .scheme-container { display: none; }
   </style>
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple wide">
   <h1>API explorer</h1>
   <p>Send real requests to the demo service from this page.</p>
 
   <!-- One button per API. aria-pressed marks the chosen one, for the styles and for screen readers. -->
-  <p id="apis-label">1. Choose an API</p>
+  <section class="card">
+  <h2 id="apis-label">1. Choose an API</h2>
   <div id="apis" role="group" aria-labelledby="apis-label">
     <button type="button" data-api="pizza-builder"><strong>Pizza Builder</strong><small>Price a pizza and order it</small></button>
     <button type="button" data-api="store-locator"><strong>Store Locator</strong><small>Find the nearest stores</small></button>
   </div>
 
+  </section>
+
+  <section class="card">
+  <h2>2. Paste your sandbox key</h2>
   <form id="key-form" novalidate>
-    <label for="my-key">2. Paste your sandbox key (it works with both APIs)</label><br>
+    <label for="my-key">Your key (it works with both APIs)</label><br>
     <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="submit">Use this key</button>
   </form>
   <p id="key-error" class="error" role="alert"></p>
   <p id="key-message" role="status"></p>
   <p>Don't have one? <a href="/signup.html">Get a sandbox key</a></p>
+  </section>
 
-  <p>3. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code id="first-call">GET /sizes</code> is a good first one.</p>
+  <section class="card">
+  <h2>3. Try an endpoint</h2>
+  <p>Open one below, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code id="first-call">GET /sizes</code> is a good first one.</p>
   <p id="explorer-error" class="error" role="alert"></p>
+  </section>
   <div id="explorer"></div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
     integrity="sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+" crossorigin="anonymous"></script>

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    input, button { font-size: 16px; padding: 8px 12px; }
-    .error { color: #b00020; }
-  </style>
+  <title>Sign in | Mike's Developer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Sign in</h1>
+  <section class="card">
   <p>Enter the email you signed up with. You'll get a one-time link, so there's no password.</p>
 
   <form id="signin-form" novalidate>
@@ -26,6 +26,8 @@
   <p id="demo-note" hidden>Demo only: we don't send real emails yet. Look for the link in the Terminal window running the service.</p>
 
   <p>No account yet? <a href="/signup.html">Get a sandbox key</a></p>
+  </section>
+  </main>
 
   <script>
     const find = (id) => document.getElementById(id);

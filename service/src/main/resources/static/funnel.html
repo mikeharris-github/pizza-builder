@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Funnel | Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    th, td { text-align: left; padding: 6px 24px 6px 0; }
-    .error { color: #b00020; }
-  </style>
+  <title>Funnel | Mike's Developer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Developer funnel</h1>
   <p id="error" class="error" role="alert"></p>
 
   <!-- Hidden until the numbers arrive -->
-  <section id="content" hidden>
+  <div id="content" class="stack" hidden>
+    <section class="card">
+    <h2>Steps</h2>
     <table>
       <thead><tr><th>Step</th><th>Developers</th><th>Share of sign-ups</th><th>Share of previous step</th></tr></thead>
       <tbody id="steps"></tbody>
@@ -26,9 +27,12 @@
     <p>"Typical" is the median, or middle value, so one very slow developer doesn't skew it.
       It only includes developers who made a call.</p>
 
+    </section>
+
+    <section class="card">
     <h2>Where calls come from</h2>
     <p id="no-sources" hidden>No calls with a source yet.</p>
-    <div id="sources-section" hidden>
+    <div id="sources-section" class="stack" hidden>
       <table>
         <thead><tr><th>Source</th><th>Developers</th><th>Share of developers</th></tr></thead>
         <tbody id="sources"></tbody>
@@ -37,13 +41,18 @@
         Someone can use more than one source, so the shares can add up to more than 100%.</p>
     </div>
 
+    </section>
+
+    <section class="card">
     <h2>Failed orders</h2>
     <p id="no-errors" hidden>No failed orders yet.</p>
     <table id="errors-table" hidden>
       <thead><tr><th>Error</th><th>Status</th><th>Attempts</th><th>Developers</th></tr></thead>
       <tbody id="errors"></tbody>
     </table>
-  </section>
+    </section>
+  </div>
+  </main>
 
   <script>
     const find = (id) => document.getElementById(id);

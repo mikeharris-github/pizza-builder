@@ -3,24 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard | Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    button { font-size: 16px; padding: 8px 12px; }
-    th, td { text-align: left; padding: 6px 24px 6px 0; }
-    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .error { color: #b00020; }
-  </style>
+  <title>Dashboard | Mike's Developer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Dashboard</h1>
   <p id="error" class="error" role="alert"></p>
 
   <!-- Hidden until the service says who is signed in -->
-  <section id="content" hidden>
+  <div id="content" class="stack" hidden>
     <p>Signed in as <strong id="email"></strong></p>
+    <section class="card">
     <h2>Your sandbox keys</h2>
     <table>
       <thead><tr><th>Key</th><th>Created</th></tr></thead>
@@ -28,6 +26,9 @@
     </table>
     <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new sandbox key</a></p>
 
+    </section>
+
+    <section class="card">
     <h2>Your production keys</h2>
     <p>One key works with every product you're ready to use. Your products are listed below.</p>
     <table id="production-table" hidden>
@@ -37,13 +38,16 @@
     <button id="create-key" type="button">Create a production key</button>
     <p id="key-error" class="error" role="alert"></p>
     <!-- Only shown right after someone creates a key -->
-    <div id="new-key" hidden>
+    <div id="new-key" class="stack" hidden>
       <h3 id="new-key-heading" tabindex="-1">Your new production key</h3>
       <p>Copy it now. We can't show it to you again. Keep it secret: anyone who has it can use the API as you.</p>
       <pre id="key"></pre>
-      <button id="copy-key" type="button">Copy key</button>
+      <button id="copy-key" class="secondary" type="button">Copy key</button>
     </div>
 
+    </section>
+
+    <section class="card">
     <!-- One row per product. The real rules live in ApiKeyInterceptor; this only explains them. -->
     <h2>Your products in production</h2>
     <table>
@@ -54,7 +58,9 @@
       </tbody>
     </table>
     <p>Pizza Builder places orders, so we check who you are first. Store Locator only has public data, so it doesn't need a check. Sandbox keys work with both.</p>
-  </section>
+    </section>
+  </div>
+  </main>
 
   <script>
     const find = (id) => document.getElementById(id);

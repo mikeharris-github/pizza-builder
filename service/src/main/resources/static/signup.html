@@ -3,25 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Get a sandbox key | Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    input, button { font-size: 16px; padding: 8px 12px; }
-    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .error { color: #b00020; }
-  </style>
+  <title>Get a sandbox key | Mike's Developer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
+  <main class="simple">
   <h1>Get your sandbox key</h1>
 
   <!-- PART 1: one of these two shows, depending on whether you're signed in -->
-  <div id="signed-in" hidden>
+  <section class="card">
+  <div id="signed-in" class="stack" hidden>
     <p>You're signed in as <strong id="my-email"></strong>, so there's nothing to fill in.</p>
     <button id="new-key" type="button">Create a new key</button>
   </div>
-  <div id="signed-out" hidden>
+  <div id="signed-out" class="stack" hidden>
     <p>Demo only: use a made-up email, like dev@example.com.</p>
     <form id="signup-form" novalidate>
       <label for="email">Email</label><br>
@@ -31,29 +30,39 @@
     <p>Already signed up? <a href="/signin.html">Sign in</a></p>
   </div>
   <p id="signup-error" class="error" role="alert"></p>
+  </section>
 
   <!-- PART 2: hidden until the developer has a key -->
-  <section id="key-section" hidden>
+  <div id="key-section" class="stack" hidden>
+    <section class="card">
     <h2>Your sandbox key</h2>
     <p>Copy it now. We can't show it to you again.</p>
     <pre id="key"></pre>
-    <button id="copy-key" type="button">Copy key</button>
+    <button id="copy-key" class="secondary" type="button">Copy key</button>
 
+    </section>
+
+    <section class="card">
     <h2>Option 1: test it here</h2>
     <p>Sends a real request to <code>GET /sizes</code> with your key.</p>
     <button id="test-key" type="button">Test my key</button>
-    <div id="test-request-section" hidden>
+    <div id="test-request-section" class="stack" hidden>
       <p>The request we sent:</p>
       <pre id="test-request"></pre>
     </div>
     <p id="test-message" role="status"></p>
     <pre id="test-response" hidden></pre>
 
+    </section>
+
+    <section class="card">
     <h2>Option 2: test it from Terminal</h2>
     <p>The same request as a command. Your key is already in it.</p>
     <pre id="curl"></pre>
-    <button id="copy-curl" type="button">Copy command</button>
-  </section>
+    <button id="copy-curl" class="secondary" type="button">Copy command</button>
+    </section>
+  </div>
+  </main>
 
   <script>
     // The key lives only in this variable. Refresh the page and it's gone.
