@@ -27,7 +27,7 @@
       },
       "latitude": 42.168,
       "longitude": -87.848,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "21:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "21:00" },
@@ -49,7 +49,7 @@
       },
       "latitude": 42.079,
       "longitude": -87.815,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
@@ -71,7 +71,7 @@
       },
       "latitude": 42.185,
       "longitude": -87.801,
-      "services": ["carryout"],
+      "orderTypes": ["carryout"],
       "hours": [
         { "day": "tuesday", "opens": "11:00", "closes": "21:00" },
         { "day": "wednesday", "opens": "11:00", "closes": "21:00" },
@@ -92,7 +92,7 @@
       },
       "latitude": 42.031,
       "longitude": -87.747,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
@@ -114,7 +114,7 @@
       },
       "latitude": 42.049,
       "longitude": -87.684,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "23:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "23:00" },
@@ -136,7 +136,7 @@
       },
       "latitude": 42.107,
       "longitude": -87.742,
-      "services": ["carryout"],
+      "orderTypes": ["carryout"],
       "hours": [
         { "day": "monday", "opens": "16:00", "closes": "21:00" },
         { "day": "tuesday", "opens": "16:00", "closes": "21:00" },
@@ -158,7 +158,7 @@
       },
       "latitude": 41.885,
       "longitude": -87.624,
-      "services": ["carryout"],
+      "orderTypes": ["carryout"],
       "hours": [
         { "day": "monday", "opens": "10:30", "closes": "20:00" },
         { "day": "tuesday", "opens": "10:30", "closes": "20:00" },
@@ -178,7 +178,7 @@
       },
       "latitude": 41.876,
       "longitude": -87.651,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
@@ -200,7 +200,7 @@
       },
       "latitude": 41.906,
       "longitude": -87.674,
-      "services": ["delivery"],
+      "orderTypes": ["delivery"],
       "hours": [
         { "day": "monday", "opens": "16:00", "closes": "23:00" },
         { "day": "tuesday", "opens": "16:00", "closes": "23:00" },
@@ -222,7 +222,7 @@
       },
       "latitude": 41.938,
       "longitude": -87.655,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
@@ -244,7 +244,7 @@
       },
       "latitude": 41.951,
       "longitude": -87.69,
-      "services": ["delivery", "carryout"],
+      "orderTypes": ["delivery", "carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
@@ -266,7 +266,7 @@
       },
       "latitude": 41.968,
       "longitude": -87.66,
-      "services": ["carryout"],
+      "orderTypes": ["carryout"],
       "hours": [
         { "day": "monday", "opens": "11:00", "closes": "22:00" },
         { "day": "wednesday", "opens": "11:00", "closes": "22:00" },

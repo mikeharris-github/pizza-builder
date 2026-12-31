@@ -17,11 +17,13 @@ public class StoreController {
     }
 
     // GET /stores?zip=60614 -> the 3 nearest stores.
-    // @RequestParam takes the zip after the "?". required = false lets a missing zip through,
-    // so StoreService can send our own error instead of Spring's.
+    // GET /stores?zip=60614&orderType=carryout -> the 3 nearest stores that offer carryout.
+    // @RequestParam takes each value after the "?". required = false lets a missing zip through,
+    // so StoreService can send our own error instead of Spring's. orderType really is optional.
     @GetMapping("/stores")
-    public StoreSearch findStores(@RequestParam(name = "zip", required = false) String zip) {
-        return storeService.findNearest(zip);
+    public StoreSearch findStores(@RequestParam(name = "zip", required = false) String zip,
+                                  @RequestParam(name = "orderType", required = false) String orderType) {
+        return storeService.findNearest(zip, orderType);
     }
 
     // GET /stores/{id} -> one store, with its weekly hours.

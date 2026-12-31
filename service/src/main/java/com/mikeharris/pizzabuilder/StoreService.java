@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 public class StoreService {
 
     private static final int STORES_TO_RETURN = 3;
+    private static final List<String> ORDER_TYPES = List.of("delivery", "carryout");
     private static final double EARTH_RADIUS_MILES = 3958.8;
 
     private final StoreRepository stores;
@@ -23,15 +24,19 @@ public class StoreService {
     }
 
     // The nearest stores to a zip code, closest first. They don't have to be in that zip code.
-    public StoreSearch findNearest(String zip) {
+    // orderType is optional: null means the developer didn't send one, so every store counts.
+    public StoreSearch findNearest(String zip, String orderType) {
         StoreData.ZipCode from = checkZip(zip);
+        checkOrderType(orderType);
         ZonedDateTime now = now();
-        // Sort by the exact distance, then keep the first 3. Rounding comes last,
+        // Filter first, so the 3 we keep are all stores the customer can use.
+        // Then sort by the exact distance and keep the first 3. Rounding comes last,
         // so two stores that round to the same number still end up in the right order.
         List<NearbyStore> nearest = stores.allStores().stream()
+                .filter(store -> orderType == null || store.orderTypes().contains(orderType))
                 .sorted(Comparator.comparingDouble(store -> milesBetween(from, store)))
                 .limit(STORES_TO_RETURN)
-                .map(store -> new NearbyStore(store.id(), store.name(), store.address(), store.services(),
+                .map(store -> new NearbyStore(store.id(), store.name(), store.address(), store.orderTypes(),
                         isOpen(store.hours(), now), roundToTenth(milesBetween(from, store))))
                 .toList();
         return new StoreSearch(from.zip(), nearest);
@@ -42,8 +47,8 @@ public class StoreService {
                 new ApiError("store_not_found",
                         "We couldn't find a store with id \"" + id + "\".",
                         "id",
-                        "Get a store id from GET /stores.")));
-        return new StoreDetails(store.id(), store.name(), store.address(), store.services(),
+                        "Search for stores to get an id, like GET /stores?zip=60614.")));
+        return new StoreDetails(store.id(), store.name(), store.address(), store.orderTypes(),
                 isOpen(store.hours(), now()), stores.timeZone(), store.hours());
     }
 
@@ -61,6 +66,17 @@ public class StoreService {
         return stores.findZip(zip).orElseThrow(() -> badZip("unsupported_zip",
                 "This demo doesn't cover zip code " + zip + ".",
                 "Try a Chicago-area zip code, like 60614. The docs for GET /stores list them all."));
+    }
+
+    // An error, not a guess: if we ignored a typo, the developer would get every store
+    // and think the filter had worked.
+    private void checkOrderType(String orderType) {
+        if (orderType != null && !ORDER_TYPES.contains(orderType)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, new ApiError("unknown_order_type",
+                    "We don't have an order type called \"" + orderType + "\".",
+                    "orderType",
+                    "Send delivery or carryout, or leave orderType out to see every store."));
+        }
     }
 
     private ApiException badZip(String code, String message, String fix) {

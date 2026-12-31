@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Store Locator API
-  version: 0.1.0
+  version: 0.2.0
   description: Find the pizza stores nearest to a zip code. All stores are made up.
   contact:
     name: Mike Harris
@@ -32,6 +32,16 @@ paths:
             type: string
             pattern: '^[0-9]{5}$'
           example: '60614'
+        - name: orderType
+          in: query
+          required: false
+          description: >-
+            Only return stores that offer this. Leave it out to search every
+            store.
+          schema:
+            type: string
+            enum: [delivery, carryout]
+          example: carryout
       responses:
         '200':
           description: The nearest stores, closest first.
@@ -49,7 +59,7 @@ paths:
                       city: Chicago
                       state: IL
                       zip: '60657'
-                    services: [delivery, carryout]
+                    orderTypes: [delivery, carryout]
                     openNow: true
                     distanceMiles: 1.1
                   - id: store_wicker_park
@@ -59,7 +69,7 @@ paths:
                       city: Chicago
                       state: IL
                       zip: '60622'
-                    services: [delivery]
+                    orderTypes: [delivery]
                     openNow: true
                     distanceMiles: 1.8
                   - id: store_north_center
@@ -69,11 +79,11 @@ paths:
                       city: Chicago
                       state: IL
                       zip: '60618'
-                    services: [delivery, carryout]
+                    orderTypes: [delivery, carryout]
                     openNow: true
                     distanceMiles: 2.9
         '400':
-          description: The zip code is missing, not valid or not covered by this demo.
+          description: The zip code is missing, not valid or not covered by this demo, or the order type is unknown.
           content:
             application/json:
               schema:
@@ -100,12 +110,19 @@ paths:
                     message: This demo doesn't cover zip code 90210.
                     field: zip
                     fix: Try a Chicago-area zip code, like 60614. The docs for GET /stores list them all.
+                unknownOrderType:
+                  summary: An order type we don't have
+                  value:
+                    code: unknown_order_type
+                    message: We don't have an order type called "dinein".
+                    field: orderType
+                    fix: Send delivery or carryout, or leave orderType out to see every store.
         '401':
           $ref: '#/components/responses/InvalidApiKey'
   /stores/{id}:
     get:
       summary: Look up a store
-      description: Returns one store's address, services and weekly hours.
+      description: Returns one store's address, order types and weekly hours.
       operationId: getStore
       tags:
         - Stores
@@ -132,7 +149,7 @@ paths:
                   city: Chicago
                   state: IL
                   zip: '60657'
-                services: [delivery, carryout]
+                orderTypes: [delivery, carryout]
                 openNow: true
                 timeZone: America/Chicago
                 hours:
@@ -155,7 +172,7 @@ paths:
                 code: store_not_found
                 message: We couldn't find a store with id "store_nowhere".
                 field: id
-                fix: Get a store id from GET /stores.
+                fix: Search for stores to get an id, like GET /stores?zip=60614.
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -193,7 +210,7 @@ components:
           example: '60657'
     Store:
       type: object
-      required: [id, name, address, services, openNow]
+      required: [id, name, address, orderTypes, openNow]
       properties:
         id:
           type: string
@@ -204,7 +221,7 @@ components:
           example: Lakeview
         address:
           $ref: '#/components/schemas/Address'
-        services:
+        orderTypes:
           type: array
           description: How customers can get their pizza.
           items:

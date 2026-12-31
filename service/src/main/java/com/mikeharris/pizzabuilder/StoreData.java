@@ -10,7 +10,7 @@ public record StoreData(String timeZone, List<ZipCode> zipCodes, List<Store> sto
     public record ZipCode(String zip, double latitude, double longitude) {}
 
     public record Store(String id, String name, Address address, double latitude, double longitude,
-                        List<String> services, List<Hours> hours) {}
+                        List<String> orderTypes, List<Hours> hours) {}
 
     // Matches the Address schema in store-locator.yaml.
     public record Address(String street, String city, String state, String zip) {}

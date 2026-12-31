@@ -40,6 +40,25 @@ class StoreTest {
                 .andExpect(jsonPath("$.stores[2].id").value("store_north_center"));
     }
 
+    // Wicker Park is closer to 60614 but only delivers, so the third spot goes to the next store.
+    @Test
+    void carryoutSkipsStoresThatOnlyDeliver() throws Exception {
+        api.perform(get("/stores?zip=60614&orderType=carryout").header("x-api-key", "test-key"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stores.length()").value(3))
+                .andExpect(jsonPath("$.stores[0].id").value("store_lakeview"))
+                .andExpect(jsonPath("$.stores[1].id").value("store_north_center"))
+                .andExpect(jsonPath("$.stores[2].id").value("store_loop"));
+    }
+
+    @Test
+    void anUnknownOrderTypeIsAnError() throws Exception {
+        api.perform(get("/stores?zip=60614&orderType=dinein").header("x-api-key", "test-key"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("unknown_order_type"))
+                .andExpect(jsonPath("$.field").value("orderType"));
+    }
+
     @Test
     void eachBadZipGetsItsOwnError() throws Exception {
         expectZipError("/stores", "missing_zip");
