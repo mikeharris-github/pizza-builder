@@ -77,6 +77,10 @@ h3 { font-size: 17px; font-weight: 600; }
 .columns h3 + p { margin-top: 4px; }
 .columns h3 + ul { margin-top: 8px; }
 .columns .label { font-size: 14px; margin-bottom: 8px; }
+.card .buttons { margin-top: 0; }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font-weight: 500; color: var(--accent); padding: 8px 0; }
+.card details > * + * { margin-top: 14px; }
 .number { font-size: 22px; font-weight: 600; color: var(--accent); }
 
 /* CODE AND TABLES */

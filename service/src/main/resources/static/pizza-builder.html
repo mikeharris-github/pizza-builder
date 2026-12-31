@@ -4,66 +4,100 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pizza Builder API</title>
-  <!-- Plain on purpose: real styling comes at the end of the project. -->
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
-    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    code { overflow-wrap: anywhere; }
-    th, td { text-align: left; vertical-align: top; padding: 6px 16px 6px 0; }
-    .button { display: inline-block; padding: 8px 16px; background: #1a4fa3; color: #fff; text-decoration: none; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
 </head>
 <body>
   <script src="/menu.js"></script>
-  <!-- The product page for the Pizza Builder API. Each product on the portal gets one.
+  <!-- The product page for the Pizza Builder API. The look comes from portal.css.
        The endpoints, rules and errors here also live in openapi.yaml and the README,
        so when the API changes, change this page too. -->
-  <h1>Pizza Builder API</h1>
-  <p>Price a pizza and order it. It's a demo, so there's no real pizza and no real money.</p>
-  <p><a class="button" href="/quickstart.html">Order your first pizza</a></p>
+  <header class="hero">
+    <div>
+      <div>
+        <h1>Pizza Builder API</h1>
+        <p>Price a pizza and order it. It's a demo, so there's no real pizza and no real money.</p>
+        <div class="buttons">
+          <a class="button" href="/quickstart.html">Order your first pizza</a>
+          <a class="button secondary" href="/explorer.html">Try it in the API explorer</a>
+        </div>
+      </div>
+      <pre>curl -X POST http://localhost:8080/quotes \
+  -H "x-api-key: pb_test_EXAMPLE" \
+  -H "Content-Type: application/json" \
+  -d '{"size": "large", "crust": "pan"}'</pre>
+    </div>
+  </header>
 
-  <p>On this page:</p>
-  <ul>
-    <li><a href="#how-it-works">How it works</a></li>
-    <li><a href="#endpoints">Endpoints</a></li>
-    <li><a href="#rules">Rules</a></li>
-    <li><a href="#errors">Errors</a></li>
-    <li><a href="#ai">Use it from an AI assistant</a></li>
-    <li><a href="#production">Go live</a></li>
-  </ul>
+  <div class="page">
+    <nav class="on-this-page" aria-label="On this page">
+      <strong>On this page</strong>
+      <a href="#how-it-works">How it works</a>
+      <a href="#endpoints">Endpoints</a>
+      <a href="#examples">Examples</a>
+      <a href="#rules">Rules</a>
+      <a href="#errors">Errors</a>
+      <a href="#ai">Use it from an AI assistant</a>
+      <a href="#production">Go live</a>
+    </nav>
 
-  <h2 id="how-it-works">How it works</h2>
-  <ol>
-    <li><strong>Look up the menu.</strong> Get the sizes, crusts and toppings.</li>
-    <li><strong>Get a quote.</strong> Send your choices and get a price. Nothing is ordered yet.</li>
-    <li><strong>Place the order.</strong> Send the quote's id within 15 minutes.</li>
-  </ol>
+    <main>
+      <section class="card" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="columns">
+          <div>
+            <div class="number">1</div>
+            <h3>Look up the menu</h3>
+            <p>Get the sizes, crusts and toppings.</p>
+          </div>
+          <div>
+            <div class="number">2</div>
+            <h3>Get a quote</h3>
+            <p>Send your choices and get a price. Nothing is ordered yet.</p>
+          </div>
+          <div>
+            <div class="number">3</div>
+            <h3>Place the order</h3>
+            <p>Send the quote's id within 15 minutes.</p>
+          </div>
+        </div>
+      </section>
 
-  <h2 id="endpoints">Endpoints</h2>
-  <p>Send your key in the <code>x-api-key</code> header on every request, except when you sign up. You can try them all in the <a href="/explorer.html">API explorer</a>.</p>
-  <table>
-    <thead><tr><th>Request</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td><code>POST /developers</code></td><td>Sign up and get a sandbox key</td></tr>
-      <tr><td><code>GET /sizes</code></td><td>List sizes and their base prices</td></tr>
-      <tr><td><code>GET /crusts</code></td><td>List crusts and what each adds to the price</td></tr>
-      <tr><td><code>GET /toppings</code></td><td>List toppings and their prices</td></tr>
-      <tr><td><code>POST /quotes</code></td><td>Get a price for a pizza</td></tr>
-      <tr><td><code>GET /quotes/{id}</code></td><td>Look up a quote</td></tr>
-      <tr><td><code>POST /orders</code></td><td>Order the pizza in a quote</td></tr>
-      <tr><td><code>GET /orders/{id}</code></td><td>Look up an order</td></tr>
-    </tbody>
-  </table>
+      <section class="card" id="endpoints">
+        <h2>Endpoints</h2>
+        <p>Send your key in the <code>x-api-key</code> header on every request, except when you sign up. You can try them all in the <a href="/explorer.html">API explorer</a>.</p>
+        <table>
+          <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>POST /developers</code></td><td>Sign up and get a sandbox key</td></tr>
+            <tr><td><code>GET /sizes</code></td><td>List sizes and their base prices</td></tr>
+            <tr><td><code>GET /crusts</code></td><td>List crusts and what each adds to the price</td></tr>
+            <tr><td><code>GET /toppings</code></td><td>List toppings and their prices</td></tr>
+            <tr><td><code>POST /quotes</code></td><td>Get a price for a pizza</td></tr>
+            <tr><td><code>GET /quotes/{id}</code></td><td>Look up a quote</td></tr>
+            <tr><td><code>POST /orders</code></td><td>Order the pizza in a quote</td></tr>
+            <tr><td><code>GET /orders/{id}</code></td><td>Look up an order</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-  <h3>Get a quote</h3>
-  <p>Send this to <code>POST /quotes</code>:</p>
-  <pre>{
+      <section class="card" id="examples">
+        <h2>Examples</h2>
+        <h3>Get a quote</h3>
+        <div class="columns">
+          <div>
+            <p class="label">Send this to <code>POST /quotes</code></p>
+            <pre>{
   "size": "large",
   "crust": "pan",
   "toppings": ["pepperoni", "jalapenos"]
 }</pre>
-  <p>You get back a quote. Your id and time will be different.</p>
-  <pre>{
+          </div>
+          <div>
+            <p class="label">You get back a quote. Your id and time will be different.</p>
+            <pre>{
   "id": "qt_8f3k2m",
   "name": "The Spicy Pan",
   "size": "large",
@@ -72,12 +106,17 @@
   "price": 16.50,
   "expiresAt": "2026-12-19T19:45:00Z"
 }</pre>
-
-  <h3>Place an order</h3>
-  <p>Send the quote's id to <code>POST /orders</code>:</p>
-  <pre>{ "quoteId": "qt_8f3k2m" }</pre>
-  <p>You get back the order:</p>
-  <pre>{
+          </div>
+        </div>
+        <h3>Place an order</h3>
+        <div class="columns">
+          <div>
+            <p class="label">Send the quote's id to <code>POST /orders</code></p>
+            <pre>{ "quoteId": "qt_8f3k2m" }</pre>
+          </div>
+          <div>
+            <p class="label">You get back the order</p>
+            <pre>{
   "id": "ord_4h7p1x",
   "quoteId": "qt_8f3k2m",
   "name": "The Spicy Pan",
@@ -85,67 +124,81 @@
   "status": "placed",
   "placedAt": "2026-12-19T19:32:10Z"
 }</pre>
+          </div>
+        </div>
+      </section>
 
-  <h2 id="rules">Rules</h2>
-  <p><strong>Quotes</strong></p>
-  <ul>
-    <li>A pizza needs a size and a crust. Use the ids from <code>GET /sizes</code> and <code>GET /crusts</code>.</li>
-    <li>You can add up to 3 toppings. Leave them out for a plain cheese pizza.</li>
-    <li>To double a topping, list it twice. Each one counts toward the 3.</li>
-    <li>The price is the size, plus the crust, plus each topping.</li>
-  </ul>
-  <p><strong>Orders</strong></p>
-  <ul>
-    <li>You can only order from a quote, and you always pay the quoted price.</li>
-    <li>A quote expires after 15 minutes.</li>
-    <li>Each quote can be ordered once, so sending the same order twice can't create a second one.</li>
-  </ul>
-  <p>Quotes and orders are cleared when the service restarts.</p>
+      <section class="card" id="rules">
+        <h2>Rules</h2>
+        <div class="columns">
+          <div>
+            <h3>Quotes</h3>
+            <ul>
+              <li>A pizza needs a size and a crust. Use the ids from <code>GET /sizes</code> and <code>GET /crusts</code>.</li>
+              <li>You can add up to 3 toppings. Leave them out for a plain cheese pizza.</li>
+              <li>To double a topping, list it twice. Each one counts toward the 3.</li>
+              <li>The price is the size, plus the crust, plus each topping.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Orders</h3>
+            <ul>
+              <li>You can only order from a quote, and you always pay the quoted price.</li>
+              <li>A quote expires after 15 minutes.</li>
+              <li>Each quote can be ordered once, so sending the same order twice can't create a second one.</li>
+            </ul>
+          </div>
+        </div>
+        <p>Quotes and orders are cleared when the service restarts.</p>
+      </section>
 
-  <h2 id="errors">Errors</h2>
-  <p>Every error looks the same. Use <code>code</code> in your app, and read <code>fix</code> to see what to do next.</p>
-  <pre>{
+      <section class="card" id="errors">
+        <h2>Errors</h2>
+        <p>Every error looks the same. Use <code>code</code> in your app, and read <code>fix</code> to see what to do next.</p>
+        <pre>{
   "code": "unknown_topping",
   "message": "We don't have a topping called \"pineapple\".",
   "field": "toppings",
   "fix": "Call GET /toppings to see the toppings you can choose."
 }</pre>
-  <table>
-    <thead><tr><th>Status</th><th>Code</th><th>What to do</th></tr></thead>
-    <tbody>
-      <tr><td>400</td><td><code>missing_size</code> <code>missing_crust</code></td><td>Add the one that's missing</td></tr>
-      <tr><td>400</td><td><code>unknown_size</code> <code>unknown_crust</code> <code>unknown_topping</code></td><td>Use an id from the menu</td></tr>
-      <tr><td>400</td><td><code>too_many_toppings</code></td><td>Send 3 or fewer</td></tr>
-      <tr><td>400</td><td><code>missing_quote_id</code></td><td>Get a quote first, then send its id</td></tr>
-      <tr><td>400</td><td><code>missing_email</code> <code>invalid_email</code></td><td>Send an email like dev@example.com</td></tr>
-      <tr><td>400</td><td><code>invalid_json</code></td><td>Check your quotes, commas and brackets</td></tr>
-      <tr><td>401</td><td><code>invalid_api_key</code></td><td>Send your whole key in the <code>x-api-key</code> header</td></tr>
-      <tr><td>403</td><td><code>product_not_approved</code></td><td>Get verified, or use your sandbox key</td></tr>
-      <tr><td>404</td><td><code>quote_not_found</code> <code>order_not_found</code></td><td>Check the id, or get a new quote</td></tr>
-      <tr><td>404</td><td><code>unknown_path</code></td><td>Check the address</td></tr>
-      <tr><td>405</td><td><code>method_not_allowed</code></td><td>Check whether it's a GET or a POST</td></tr>
-      <tr><td>409</td><td><code>quote_expired</code></td><td>Get a new quote. The price may have changed</td></tr>
-      <tr><td>409</td><td><code>quote_already_used</code></td><td>Look up the order instead. Its id is in the message</td></tr>
-    </tbody>
-  </table>
+        <table>
+          <thead><tr><th>Status</th><th>Code</th><th>What to do</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td><code>missing_size</code> <code>missing_crust</code></td><td>Add the one that's missing</td></tr>
+            <tr><td>400</td><td><code>unknown_size</code> <code>unknown_crust</code> <code>unknown_topping</code></td><td>Use an id from the menu</td></tr>
+            <tr><td>400</td><td><code>too_many_toppings</code></td><td>Send 3 or fewer</td></tr>
+            <tr><td>400</td><td><code>missing_quote_id</code></td><td>Get a quote first, then send its id</td></tr>
+            <tr><td>400</td><td><code>missing_email</code> <code>invalid_email</code></td><td>Send an email like dev@example.com</td></tr>
+            <tr><td>400</td><td><code>invalid_json</code></td><td>Check your quotes, commas and brackets</td></tr>
+            <tr><td>401</td><td><code>invalid_api_key</code></td><td>Send your whole key in the <code>x-api-key</code> header</td></tr>
+            <tr><td>403</td><td><code>product_not_approved</code></td><td>Get verified, or use your sandbox key</td></tr>
+            <tr><td>404</td><td><code>quote_not_found</code> <code>order_not_found</code></td><td>Check the id, or get a new quote</td></tr>
+            <tr><td>404</td><td><code>unknown_path</code></td><td>Check the address</td></tr>
+            <tr><td>405</td><td><code>method_not_allowed</code></td><td>Check whether it's a GET or a POST</td></tr>
+            <tr><td>409</td><td><code>quote_expired</code></td><td>Get a new quote. The price may have changed</td></tr>
+            <tr><td>409</td><td><code>quote_already_used</code></td><td>Look up the order instead. Its id is in the message</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-  <h2 id="ai">Use it from an AI assistant</h2>
-  <p>Ask Claude for a pizza in plain language, and it calls this API for you. It uses an MCP server, a small program that connects an AI app to an API.</p>
-  <p>Ordering takes two steps, so you see the price first:</p>
-  <ol>
-    <li>You ask for a pizza. Claude gets a quote and shows you the price.</li>
-    <li>You say yes. Claude places the order.</li>
-  </ol>
-  <p>The AI is told to wait for your yes, but the API can't check that you gave it.</p>
-
-  <h3>Set it up in the Claude app on a Mac</h3>
-  <p>You'll need <a href="https://docs.astral.sh/uv/">uv</a>, which runs Python programs.</p>
-  <ol>
-    <li>Download <a href="https://github.com/mikeharris-github/pizza-builder/blob/main/mcp-server/pizza_server.py">pizza_server.py</a> from GitHub.</li>
-    <li>Quit the Claude app, then open <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>.</li>
-    <li>Add this, with your own file path and key. If you already have other servers there, add only the <code>pizza</code> part next to them.</li>
-  </ol>
-  <pre>{
+      <section class="card" id="ai">
+        <h2>Use it from an AI assistant</h2>
+        <p>Ask Claude for a pizza in plain language, and it calls this API for you. It uses an MCP server, a small program that connects an AI app to an API.</p>
+        <p>Ordering takes two steps, so you see the price first:</p>
+        <ol>
+          <li>You ask for a pizza. Claude gets a quote and shows you the price.</li>
+          <li>You say yes. Claude places the order.</li>
+        </ol>
+        <p>The AI is told to wait for your yes, but the API can't check that you gave it.</p>
+        <details>
+          <summary>Set it up in the Claude app on a Mac</summary>
+        <p>You'll need <a href="https://docs.astral.sh/uv/">uv</a>, which runs Python programs.</p>
+        <ol>
+          <li>Download <a href="https://github.com/mikeharris-github/pizza-builder/blob/main/mcp-server/pizza_server.py">pizza_server.py</a> from GitHub.</li>
+          <li>Quit the Claude app, then open <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>.</li>
+          <li>Add this, with your own file path and key. If you already have other servers there, add only the <code>pizza</code> part next to them.</li>
+        </ol>
+        <pre>{
   "mcpServers": {
     "pizza": {
       "command": "uv",
@@ -162,15 +215,25 @@
     }
   }
 }</pre>
-  <p>Reopen the Claude app and ask, "What toppings can I put on a pizza?"</p>
+        <p>Reopen the Claude app and ask, "What toppings can I put on a pizza?"</p>
+        </details>
+      </section>
 
-  <h2 id="production">Go live</h2>
-  <p>Your sandbox key works right away. To use Pizza Builder in production, you need a production key, and we check who you are.</p>
-  <ol>
-    <li><strong>Create your production key.</strong> It's on your <a href="/dashboard.html">dashboard</a>. It won't work with Pizza Builder until you're approved.</li>
-    <li><strong>Tell us who you are.</strong> It takes about 2 minutes. This is a demo, so make everything up.</li>
-    <li><strong>Get a result.</strong> You're approved, we need one more thing, or we couldn't verify you.</li>
-  </ol>
-  <p>Your sandbox key keeps working the whole time. <a href="/production-key.html">Get verified</a></p>
+      <section class="card" id="production">
+        <h2>Go live</h2>
+        <p>Your sandbox key works right away. To use Pizza Builder in production, you need a production key, and we check who you are.</p>
+        <ol>
+          <li><strong>Create your production key.</strong> It's on your <a href="/dashboard.html">dashboard</a>. It won't work with Pizza Builder until you're approved.</li>
+          <li><strong>Tell us who you are.</strong> It takes about 2 minutes. This is a demo, so make everything up.</li>
+          <li><strong>Get a result.</strong> You're approved, we need one more thing, or we couldn't verify you.</li>
+        </ol>
+        <p>Your sandbox key keeps working the whole time.</p>
+        <div class="buttons">
+          <a class="button" href="/dashboard.html">Create a production key</a>
+          <a class="button secondary" href="/production-key.html">Get verified</a>
+        </div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
