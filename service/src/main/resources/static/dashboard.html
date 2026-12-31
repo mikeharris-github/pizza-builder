@@ -9,6 +9,7 @@
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
     button { font-size: 16px; padding: 8px 12px; }
     th, td { text-align: left; padding: 6px 24px 6px 0; }
+    pre { background: #f2f2f2; color: #222; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .error { color: #b00020; }
   </style>
 </head>
@@ -27,28 +28,59 @@
     </table>
     <p>We can't show a full key again. Lost one? <a href="/signup.html">Get a new sandbox key</a></p>
 
-    <h2>Production</h2>
-    <p><strong>Status:</strong> <span id="status"></span></p>
+    <h2>Your production keys</h2>
+    <p>One key works with every product you're ready to use. Your products are listed below.</p>
     <table id="production-table" hidden>
       <thead><tr><th>Key</th><th>Created</th></tr></thead>
       <tbody id="production-keys"></tbody>
     </table>
-    <p><a id="next-step" href="/production-key.html"></a></p>
+    <button id="create-key" type="button">Create a production key</button>
+    <p id="key-error" class="error" role="alert"></p>
+    <!-- Only shown right after someone creates a key -->
+    <div id="new-key" hidden>
+      <h3 id="new-key-heading" tabindex="-1">Your new production key</h3>
+      <p>Copy it now. We can't show it to you again. Keep it secret: anyone who has it can use the API as you.</p>
+      <pre id="key"></pre>
+      <button id="copy-key" type="button">Copy key</button>
+    </div>
+
+    <!-- One row per product. The real rules live in ApiKeyInterceptor; this only explains them. -->
+    <h2>Your products in production</h2>
+    <table>
+      <thead><tr><th>Product</th><th>Status</th><th>Next step</th></tr></thead>
+      <tbody>
+        <tr><td>Store Locator</td><td>Ready to use</td><td>None</td></tr>
+        <tr><td>Pizza Builder</td><td id="pizza-status"></td><td id="pizza-next"></td></tr>
+      </tbody>
+    </table>
+    <p>Pizza Builder places orders, so we check who you are first. Store Locator only has public data, so it doesn't need a check. Sandbox keys work with both.</p>
   </section>
 
   <script>
     const find = (id) => document.getElementById(id);
 
-    // Where someone stands, and the one thing to do next. Nobody should have to email us to ask.
-    const describe = ({ status, triesLeft }, hasProductionKey) => {
+    // Where someone stands with Pizza Builder, and the one thing to do next.
+    // Nobody should have to email us to ask.
+    const describe = ({ status, triesLeft }) => {
       const tries = triesLeft === 1 ? "1 try" : `${triesLeft} tries`;
       switch (status) {
-        case "approved": return hasProductionKey
-          ? ["Verified. You're live.", "Create another production key"]
-          : ["Verified. You can create your production key.", "Create my production key"];
-        case "needs_info": return [`We need one more thing from you. You have ${tries} left.`, "Fix it now"];
-        case "rejected": return ["We couldn't verify you. Your sandbox keys still work.", "See what you can do"];
-        default: return ["Not verified yet. It takes about 2 minutes.", "Get a production key"];
+        case "approved": return ["Ready to use", null];
+        case "needs_info": return [`We need one more thing. You have ${tries} left.`, "Fix it now"];
+        case "rejected": return ["We couldn't verify you", "See what you can do"];
+        default: return ["Needs verification", "Get verified (about 2 minutes)"];
+      }
+    };
+
+    // Adds one key to its table. Only the last four characters: the service doesn't have the rest.
+    const addRow = (environment, lastFour, createdAt, position) => {
+      const production = environment === "production";
+      const row = find(production ? "production-keys" : "sandbox-keys").insertRow(position);
+      const prefix = production ? "pb_prod_" : "pb_test_";
+      row.insertCell().textContent = lastFour ? `${prefix}…${lastFour}` : "Older key";
+      row.insertCell().textContent = createdAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      if (production) {
+        find("production-table").hidden = false;
+        find("create-key").textContent = "Create another production key";
       }
     };
 
@@ -68,22 +100,60 @@
         }
         find("email").textContent = body.email;
         for (const key of body.keys) {
-          const production = key.environment === "production";
-          const row = find(production ? "production-keys" : "sandbox-keys").insertRow();
-          const prefix = production ? "pb_prod_" : "pb_test_";
-          row.insertCell().textContent = key.lastFour ? `${prefix}…${key.lastFour}` : "Older key";
-          row.insertCell().textContent = new Date(key.createdAt)
-            .toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+          addRow(key.environment, key.lastFour, new Date(key.createdAt), -1); // -1 means at the end
         }
-        const hasProductionKey = body.keys.some((key) => key.environment === "production");
-        find("production-table").hidden = !hasProductionKey;
-        [find("status").textContent, find("next-step").textContent] = describe(body.verification, hasProductionKey);
+        const [status, nextStep] = describe(body.verification);
+        find("pizza-status").textContent = status;
+        if (nextStep) {
+          const link = document.createElement("a");
+          link.href = "/production-key.html";
+          link.textContent = nextStep;
+          find("pizza-next").append(link);
+        } else {
+          find("pizza-next").textContent = "None";
+        }
         find("content").hidden = false;
       } catch (problem) {
         find("error").textContent = "We couldn't load your dashboard. Is the service still running?";
       }
     };
     loadDashboard();
+
+    // CREATE A KEY: any signed-in developer can. The service sends the full key once, and only here.
+    find("create-key").addEventListener("click", async () => {
+      find("key-error").textContent = "";
+      find("create-key").disabled = true; // one click, one key
+      try {
+        const response = await fetch("/production-keys", { method: "POST" });
+        if (response.status === 401) {
+          window.location.replace("/signin.html"); // the session ended
+          return;
+        }
+        const body = await response.json();
+        if (!response.ok) {
+          find("key-error").textContent = [body.message, body.fix].filter(Boolean).join(" ");
+          return;
+        }
+        find("key").textContent = body.apiKey;
+        addRow("production", body.apiKey.slice(-4), new Date(), 0); // newest first
+        find("new-key").hidden = false;
+        find("new-key-heading").focus();
+      } catch (problem) {
+        find("key-error").textContent = "We couldn't create your key. Is the service still running?";
+      } finally {
+        find("create-key").disabled = false;
+      }
+    });
+
+    find("copy-key").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(find("key").textContent);
+        find("copy-key").textContent = "Copied";
+      } catch (problem) {
+        find("copy-key").textContent = "Select the text to copy it";
+      }
+      setTimeout(() => { find("copy-key").textContent = "Copy key"; }, 1500);
+    });
   </script>
 </body>
 </html>

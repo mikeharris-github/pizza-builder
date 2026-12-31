@@ -214,7 +214,7 @@ The database saves a hash of each key (a scrambled, one-way version) and its las
 
 Once you've signed up, open `http://localhost:8080/signin.html` and enter the same email. There's no password: the service makes a one-time link that works for 10 minutes. This demo doesn't send emails, so look for the link in the Terminal window running the service, then open it in your browser.
 
-You'll land on a dashboard that lists your keys by their last four characters and the date you made them, and shows where you stand with getting a production key. You stay signed in for 7 days, or until you click **Sign out**.
+You'll land on a dashboard that lists your keys by their last four characters and the date you made them, lets you create a production key, and shows which products you can use in production. You stay signed in for 7 days, or until you click **Sign out**.
 
 - **A key is for code, a session is for a person.** Your code sends an API key with each request. The dashboard uses a session cookie, so it never needs your key.
 - **The page never says whose keys it wants.** The service works that out from the session, so one developer can't ask for another's keys.
@@ -227,7 +227,7 @@ You'll land on a dashboard that lists your keys by their last four characters an
 
 A real platform often checks who you are before you go live, especially if money or personal data is involved. A pizza API doesn't need that. I built it to work through how it should feel for a developer.
 
-**The check is simulated, so never enter real information.** Sign in, choose **Get a production key** on the dashboard, then **Just me** or **My business**. Make up everything on the form.
+**The check is simulated, so never enter real information.** Sign in and choose **Create a production key** on the dashboard. It works with the Store Locator API right away. For Pizza Builder, choose **Get verified**, then **Just me** or **My business**. Make up everything on the form.
 
 **Just me** checks one person. The industry calls this KYC (know your customer). The fake Social Security number decides the result:
 
