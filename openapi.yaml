@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Pizza Builder API
-  version: 0.3.0
+  version: 0.4.0
   description: Build a pizza by picking a size, a crust and toppings.
   contact:
     name: Mike Harris
@@ -90,6 +90,8 @@ paths:
                   name: Large
                   diameterInches: 14
                   basePrice: 13.00
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /crusts:
     get:
       summary: List crusts
@@ -122,6 +124,8 @@ paths:
                 - id: deep-dish
                   name: Chicago deep dish
                   extraPrice: 3.00
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /toppings:
     get:
       summary: List toppings
@@ -159,6 +163,8 @@ paths:
                   name: Onions
                   category: veggie
                   price: 1.00
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /quotes:
     post:
       summary: Get a quote for a pizza
@@ -226,6 +232,8 @@ paths:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
                 fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /quotes/{id}:
     get:
       summary: Look up a quote
@@ -277,6 +285,8 @@ paths:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
                 fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /orders:
     post:
       summary: Place an order
@@ -362,6 +372,8 @@ paths:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
                 fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
   /orders/{id}:
     get:
       summary: Look up an order
@@ -412,6 +424,8 @@ paths:
                 code: invalid_api_key
                 message: We couldn't find a valid API key on this request.
                 fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+        '403':
+          $ref: '#/components/responses/ProductNotApproved'
 components:
   securitySchemes:
     ApiKeyAuth:
@@ -419,6 +433,17 @@ components:
       in: header
       name: x-api-key
       description: Your Pizza Builder API key. Get one from POST /developers, then send it in the x-api-key header on every other request.
+  responses:
+    ProductNotApproved:
+      description: This production key isn't approved for Pizza Builder yet. Sandbox keys never get this error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: product_not_approved
+            message: Your production key isn't approved for Pizza Builder yet.
+            fix: Complete verification at /production-key.html. Until then, use your sandbox key.
   schemas:
     DeveloperRequest:
       type: object

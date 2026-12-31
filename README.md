@@ -138,6 +138,7 @@ Every error has the same shape, so you can handle them all the same way:
 |---|---|
 | 400 | `missing_size`, `unknown_size`, `missing_crust`, `unknown_crust`, `too_many_toppings`, `unknown_topping`, `missing_quote_id`, `missing_email`, `invalid_email`, `invalid_json` |
 | 401 | `invalid_api_key` |
+| 403 | `product_not_approved` |
 | 404 | `quote_not_found`, `order_not_found`, `unknown_path` |
 | 405 | `method_not_allowed` |
 | 409 | `quote_expired`, `quote_already_used` |
@@ -232,7 +233,7 @@ A real platform often checks who you are before you go live, especially if money
 
 | Number | Result |
 |---|---|
-| `000-12-0000` | Approved. You can create a production key. |
+| `000-12-0000` | Approved. Production keys work with Pizza Builder. |
 | `000-12-2222` | We need one more thing. Fix the number and submit again. You get 3 tries in total. |
 | `000-12-1111` | We couldn't verify you. Your sandbox key still works. |
 
@@ -250,7 +251,8 @@ Production keys start with `pb_prod_` and are shown once, like sandbox keys. To 
 - **You know what to expect.** The page lists the steps before you start, and the dashboard always shows your status and what to do next.
 - **"Needs info" is a pause, not a rejection.** You fix the one thing that's wrong, even if you leave and come back later.
 - **Your answers are never saved.** The database keeps only the result and the number of tries. Social Security numbers that don't start with 000, and tax IDs that don't start with 00, are turned away, because real ones never start that way.
-- **The rule lives in the service, not only on the page.** Calling the endpoint directly won't get you a production key unless you're approved.
+- **The check matches the risk.** One production key works for every product, but each product has its own rule. The Store Locator API only has public data, so any production key works. Pizza Builder places orders, so the key's owner has to be verified first. Until then, it answers with a 403 `product_not_approved`.
+- **The rule lives in the service, not only on the page.** It's checked on every call, so a change takes effect right away. A new product starts out locked until someone sets its rule.
 
 **A shortcut I took:** the business form asks whoever is signing up for the owner's personal details. In a real company, the developer probably doesn't have those and shouldn't see them. A better version would send the owner a private link to fill in their own part.
 
@@ -373,10 +375,10 @@ Inside `service/src/main/java/com/mikeharris/pizzabuilder/`:
 - **`DeveloperService`** signs up developers and creates their sandbox keys.
 - **`ApiKeyStore`** checks and saves API keys. Sign-up keys go in the database; its table is defined in `service/src/main/resources/schema.sql`.
 - **`VerificationService`** makes the simulated identity decision and counts tries. **`VerificationStore`** saves only the result.
-- **`ProductionKeyService`** creates production keys, but only for people who've been approved.
+- **`ProductionKeyService`** creates production keys for anyone who's signed in.
 - **`SignInService`** makes one-time sign-in links, starts sessions and ends them.
 - **`SignInCodeStore`** and **`SessionStore`** save sign-in codes and sessions in the database, as hashes.
-- **`ApiKeyInterceptor`** checks the API key before any controller runs, except for the developer portal's pages and the endpoints they use.
+- **`ApiKeyInterceptor`** checks the API key, and whether it's approved for that product, before any controller runs, except for the developer portal's pages and the endpoints they use.
 
 ## Linting the spec
 

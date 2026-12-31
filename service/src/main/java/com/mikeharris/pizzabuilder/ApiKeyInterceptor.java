@@ -2,13 +2,16 @@ package com.mikeharris.pizzabuilder;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 // Checks the API key BEFORE any controller runs, on every endpoint except the ones WebConfig leaves out.
-// Think of it as the host at the restaurant door: no valid key, no table.
+// Think of it as the host at the restaurant door. Two questions, in order:
+//   1. Is this a key we know?                              No -> 401 invalid_api_key
+//   2. Is its owner approved for the product they called?  No -> 403 product_not_approved
 @Component
 public class ApiKeyInterceptor implements HandlerInterceptor {
 
@@ -20,14 +23,16 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     private final ApiKeyStore apiKeys;
     private final EventStore events;
+    private final VerificationService verifications;
 
-    public ApiKeyInterceptor(ApiKeyStore apiKeys, EventStore events) {
+    public ApiKeyInterceptor(ApiKeyStore apiKeys, EventStore events, VerificationService verifications) {
         this.apiKeys = apiKeys;
         this.events = events;
+        this.verifications = verifications;
     }
 
     // Runs before the controller. Returning true lets the request through;
-    // throwing ApiException stops it and sends back a 401 error.
+    // throwing ApiException stops it and sends back an error.
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         String key = request.getHeader(HEADER);
@@ -46,7 +51,34 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
                     null,
                     "Send your key in the x-api-key header. No key yet? Get one from POST /developers."));
         }
+        checkApproval(key, handler);
         return true;
+    }
+
+    // One production key works for every product, but each product has its own rule:
+    //   Store Locator: public data, so every key works.
+    //   Everything else (today, Pizza Builder): the key's owner has to be verified.
+    // It's written this way around on purpose. If we add a product and forget to set its rule,
+    // it starts out locked, not open to everyone.
+    private void checkApproval(String key, Object handler) {
+        // Not one of our controllers, like a mistyped address. Let it go on to get its 404.
+        if (!(handler instanceof HandlerMethod endpoint)) {
+            return;
+        }
+        if (endpoint.getBeanType() == StoreController.class) {
+            return;
+        }
+        // Empty for sandbox keys, so they skip this check and work with everything.
+        // We look up the status on every call, so a change takes effect right away.
+        apiKeys.findProductionOwner(key).ifPresent(email -> {
+            if (!verifications.current(email).status().equals("approved")) {
+                throw new ApiException(HttpStatus.FORBIDDEN, new ApiError(
+                        "product_not_approved",
+                        "Your production key isn't approved for Pizza Builder yet.",
+                        null,
+                        "Complete verification at /production-key.html. Until then, use your sandbox key."));
+            }
+        });
     }
 
     // Runs after the controller has finished, so we know whether the call worked.

@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-// SERVICE LAYER: decides whether someone can have a production key.
+// SERVICE LAYER: decides whether someone can use Pizza Builder in production.
 // This is simulated KYC (know your customer) for a person, and KYB (know your business)
 // for a company: is the business real, and who's behind it? The owner gets the same check
 // as an individual. In a real product, a verification company would check the details.
@@ -22,11 +22,9 @@ public class VerificationService {
             new VerificationStore.Saved("not_started", 0, "individual", List.of());
 
     private final VerificationStore verifications;
-    private final ApiKeyStore apiKeys;
 
-    public VerificationService(VerificationStore verifications, ApiKeyStore apiKeys) {
+    public VerificationService(VerificationStore verifications) {
         this.verifications = verifications;
-        this.apiKeys = apiKeys;
     }
 
     // Where does this person stand right now? The page asks this when it opens.
@@ -34,10 +32,10 @@ public class VerificationService {
         return toVerification(verifications.find(email).orElse(NOT_STARTED));
     }
 
-    // Demo only: clears the result, and any production keys it unlocked, so you can try every outcome with one email.
+    // Demo only: clears the result, so you can try every outcome with one email.
+    // Production keys stay, but they stop working with Pizza Builder until you're approved again.
     // A real product would never let people erase a real decision.
     public void startOver(String email) {
-        apiKeys.deleteProductionKeys(email);
         verifications.delete(email);
     }
 

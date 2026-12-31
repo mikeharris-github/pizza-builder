@@ -41,13 +41,6 @@ public class ApiKeyStore {
                 .update();
     }
 
-    // Removes someone's production keys, so they stop working right away. Sandbox keys stay.
-    public void deleteProductionKeys(String email) {
-        database.sql("DELETE FROM api_keys WHERE LOWER(email) = LOWER(?) AND environment = 'production'")
-                .param(email)
-                .update();
-    }
-
     // Is this key on the list? Checks the settings first, then hashes the key and looks for that
     // hash in the database.
     public boolean isValid(String key) {
@@ -67,6 +60,14 @@ public class ApiKeyStore {
     // Whose key is this? Empty for keys from settings, like local-dev-key, which belong to nobody.
     public Optional<String> findEmail(String key) {
         return database.sql("SELECT email FROM api_keys WHERE key_hash = ?")
+                .param(Hashing.hash(key))
+                .query(String.class)
+                .optional();
+    }
+
+    // Whose production key is this? Empty for sandbox keys and keys from settings.
+    public Optional<String> findProductionOwner(String key) {
+        return database.sql("SELECT email FROM api_keys WHERE key_hash = ? AND environment = 'production'")
                 .param(Hashing.hash(key))
                 .query(String.class)
                 .optional();

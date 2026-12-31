@@ -114,7 +114,7 @@
 
     <div id="start-over-section" hidden>
       <hr>
-      <p>Demo only: clear your result, and any production keys, and try a different one. A real product wouldn't have this button.</p>
+      <p>Demo only: clear your result and try a different one. Your production keys won't work with Pizza Builder until you're approved again. A real product wouldn't have this button.</p>
       <button id="start-over" type="button">Start over</button>
     </div>
   </section>
@@ -290,7 +290,7 @@
       }
     });
 
-    // CREATE THE KEY: the service checks again that you're approved, then sends the key once.
+    // CREATE THE KEY: the service sends it once.
     find("create-key").addEventListener("click", async () => {
       find("key-error").textContent = "";
       find("create-key").disabled = true; // one click, one key
