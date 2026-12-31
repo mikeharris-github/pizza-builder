@@ -13,6 +13,10 @@
     body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
     #key-form input, #key-form button { font-size: 16px; padding: 8px 12px; }
     .error { color: #b00020; }
+    #apis { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 24px; }
+    #apis button { font: inherit; text-align: left; padding: 12px 18px; border: 2px solid #8a8e94; border-radius: 8px; background: #fff; color: #16171a; cursor: pointer; }
+    #apis button[aria-pressed="true"] { border-color: #1a4fa3; background: #1a4fa3; color: #fff; }
+    #apis small { display: block; }
     /* Parts of Swagger UI that repeat what this page already has: the title, server list and key box. */
     #explorer .information-container, #explorer .scheme-container { display: none; }
   </style>
@@ -20,11 +24,17 @@
 <body>
   <script src="/menu.js"></script>
   <h1>API explorer</h1>
-  <p>Try the <strong id="api-name">Pizza Builder</strong> API from this page. You'll send real requests to the demo service.</p>
-  <p>Switch to: <a id="other-api" href="/explorer.html?api=store-locator">Store Locator</a></p>
+  <p>Send real requests to the demo service from this page.</p>
+
+  <!-- One button per API. aria-pressed marks the chosen one, for the styles and for screen readers. -->
+  <p id="apis-label">1. Choose an API</p>
+  <div id="apis" role="group" aria-labelledby="apis-label">
+    <button type="button" data-api="pizza-builder"><strong>Pizza Builder</strong><small>Price a pizza and order it</small></button>
+    <button type="button" data-api="store-locator"><strong>Store Locator</strong><small>Find the nearest stores</small></button>
+  </div>
 
   <form id="key-form" novalidate>
-    <label for="my-key">1. Paste your sandbox key</label><br>
+    <label for="my-key">2. Paste your sandbox key (it works with both APIs)</label><br>
     <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="submit">Use this key</button>
   </form>
@@ -32,7 +42,7 @@
   <p id="key-message" role="status"></p>
   <p>Don't have one? <a href="/signup.html">Get a sandbox key</a></p>
 
-  <p>2. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code id="first-call">GET /sizes</code> is a good first one.</p>
+  <p>3. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code id="first-call">GET /sizes</code> is a good first one.</p>
   <p id="explorer-error" class="error" role="alert"></p>
   <div id="explorer"></div>
 
@@ -41,25 +51,35 @@
   <script>
     const find = (id) => document.getElementById(id);
 
-    // Which API to show. explorer.html?api=store-locator shows the Store Locator.
-    // Anything else shows Pizza Builder. We never load a spec from an address in the link,
-    // because someone could use that to show their own page here.
-    const showStores = new URLSearchParams(window.location.search).get("api") === "store-locator";
-    if (showStores) {
-      find("api-name").textContent = "Store Locator";
-      find("other-api").textContent = "Pizza Builder";
-      find("other-api").href = "/explorer.html";
-      find("first-call").textContent = "GET /stores";
-    }
+    // The APIs you can choose, and where each one's spec is. Everything in the explorer comes
+    // from the spec, so the two always match. A link can only pick a name from this list, never
+    // an address, because someone could use that to show their own page here.
+    const APIS = {
+      "pizza-builder": { spec: "/openapi.yaml", firstCall: "GET /sizes" },
+      "store-locator": { spec: "/store-locator.yaml", firstCall: "GET /stores" },
+    };
 
-    if (typeof SwaggerUIBundle === "undefined") {
-      find("explorer-error").textContent = "We couldn't load the explorer. Check your internet connection and refresh.";
-    } else {
-      // Everything below the key box comes from the API's spec, so the two always match.
-      const explorer = SwaggerUIBundle({
-        url: showStores ? "/store-locator.yaml" : "/openapi.yaml",
+    let explorer;
+    let key = ""; // remembered while the page is open, so switching APIs doesn't mean pasting it again
+
+    const useKey = () => {
+      if (key) explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in both specs
+    };
+
+    const showApi = (name) => {
+      for (const button of document.querySelectorAll("#apis button")) {
+        button.setAttribute("aria-pressed", button.dataset.api === name);
+      }
+      find("first-call").textContent = APIS[name].firstCall;
+      if (typeof SwaggerUIBundle === "undefined") {
+        find("explorer-error").textContent = "We couldn't load the explorer. Check your internet connection and refresh.";
+        return;
+      }
+      explorer = SwaggerUIBundle({
+        url: APIS[name].spec,
         domNode: find("explorer"),
         defaultModelsExpandDepth: -1, // hide the list of data shapes at the bottom
+        onComplete: useKey, // the spec has loaded, so the key can be filled in
         // These calls come from the portal, not the developer's own code, so label them.
         requestInterceptor: (request) => {
           if (!request.loadSpec) request.headers["x-call-source"] = "button";
@@ -69,21 +89,35 @@
         // into Terminal is using their own code.
         showMutatedRequest: false,
       });
+    };
 
-      find("key-form").addEventListener("submit", (event) => {
-        event.preventDefault(); // stay on this page instead of reloading it
-        find("key-error").textContent = "";
-        find("key-message").textContent = "";
-        const key = find("my-key").value.trim();
-        if (!/^pb_(test|prod)_[A-Za-z0-9_-]+$/.test(key)) {
-          find("key-error").textContent =
-            "That doesn't look like a whole key. It starts with pb_test_ and has no spaces or quotes.";
-          return;
-        }
-        explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in both specs
-        find("key-message").textContent = "Got it. Your key will be sent with each request.";
+    for (const button of document.querySelectorAll("#apis button")) {
+      button.addEventListener("click", () => {
+        showApi(button.dataset.api);
+        // Keep the address in step, so a refresh or a shared link opens the same API.
+        history.replaceState(null, "", "?api=" + button.dataset.api);
       });
     }
+
+    // explorer.html?api=store-locator opens on the Store Locator. Anything else opens on Pizza Builder.
+    const asked = new URLSearchParams(window.location.search).get("api");
+    showApi(asked === "store-locator" ? asked : "pizza-builder");
+
+    find("key-form").addEventListener("submit", (event) => {
+      event.preventDefault(); // stay on this page instead of reloading it
+      find("key-error").textContent = "";
+      find("key-message").textContent = "";
+      const pasted = find("my-key").value.trim();
+      if (!/^pb_(test|prod)_[A-Za-z0-9_-]+$/.test(pasted)) {
+        find("key-error").textContent =
+          "That doesn't look like a whole key. It starts with pb_test_ and has no spaces or quotes.";
+        return;
+      }
+      if (!explorer) return; // the explorer didn't load, and the page already says so
+      key = pasted;
+      useKey();
+      find("key-message").textContent = "Got it. Your key will be sent with each request, to either API.";
+    });
   </script>
 </body>
 </html>
