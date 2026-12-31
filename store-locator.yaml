@@ -1,0 +1,295 @@
+openapi: 3.0.3
+info:
+  title: Store Locator API
+  version: 0.1.0
+  description: Find the pizza stores nearest to a zip code. All stores are made up.
+  contact:
+    name: Mike Harris
+servers:
+  - url: http://localhost:8080
+    description: The service running on your own computer
+security:
+  - ApiKeyAuth: []
+paths:
+  /stores:
+    get:
+      summary: Find the nearest stores
+      description: >-
+        Returns the 3 stores nearest to a zip code, closest first. Stores may
+        be outside that zip code. Closed stores are included, so check openNow.
+        Distance is measured in a straight line from the center of the zip code.
+      operationId: findStores
+      tags:
+        - Stores
+      parameters:
+        - name: zip
+          in: query
+          required: true
+          description: >-
+            A 5-digit zip code. This demo supports 60015, 60025, 60035, 60062,
+            60077, 60091, 60201, 60601, 60607, 60614, 60622 and 60657.
+          schema:
+            type: string
+            pattern: '^[0-9]{5}$'
+          example: '60614'
+      responses:
+        '200':
+          description: The nearest stores, closest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreSearch'
+              example:
+                searchedZip: '60614'
+                stores:
+                  - id: store_lakeview
+                    name: Lakeview
+                    address:
+                      street: 3100 Sausage St
+                      city: Chicago
+                      state: IL
+                      zip: '60657'
+                    services: [delivery, carryout]
+                    openNow: true
+                    distanceMiles: 1.1
+                  - id: store_wicker_park
+                    name: Wicker Park
+                    address:
+                      street: 1800 Pepperoni Ave
+                      city: Chicago
+                      state: IL
+                      zip: '60622'
+                    services: [delivery]
+                    openNow: true
+                    distanceMiles: 1.8
+                  - id: store_north_center
+                    name: North Center
+                    address:
+                      street: 4000 Mushroom Rd
+                      city: Chicago
+                      state: IL
+                      zip: '60618'
+                    services: [delivery, carryout]
+                    openNow: true
+                    distanceMiles: 2.9
+        '400':
+          description: The zip code is missing, not valid or not covered by this demo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missingZip:
+                  summary: No zip code
+                  value:
+                    code: missing_zip
+                    message: We need a zip code to find stores.
+                    field: zip
+                    fix: Add a zip code, like GET /stores?zip=60614.
+                invalidZip:
+                  summary: Not a 5-digit zip code
+                  value:
+                    code: invalid_zip
+                    message: '"6061" isn''t a 5-digit zip code.'
+                    field: zip
+                    fix: Send exactly 5 digits, like 60614.
+                unsupportedZip:
+                  summary: A zip code this demo doesn't cover
+                  value:
+                    code: unsupported_zip
+                    message: This demo doesn't cover zip code 90210.
+                    field: zip
+                    fix: Try a Chicago-area zip code, like 60614. The docs for GET /stores list them all.
+        '401':
+          $ref: '#/components/responses/InvalidApiKey'
+  /stores/{id}:
+    get:
+      summary: Look up a store
+      description: Returns one store's address, services and weekly hours.
+      operationId: getStore
+      tags:
+        - Stores
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The store's id, returned by GET /stores.
+          schema:
+            type: string
+          example: store_lakeview
+      responses:
+        '200':
+          description: The store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreDetails'
+              example:
+                id: store_lakeview
+                name: Lakeview
+                address:
+                  street: 3100 Sausage St
+                  city: Chicago
+                  state: IL
+                  zip: '60657'
+                services: [delivery, carryout]
+                openNow: true
+                timeZone: America/Chicago
+                hours:
+                  - {day: monday, opens: '11:00', closes: '22:00'}
+                  - {day: tuesday, opens: '11:00', closes: '22:00'}
+                  - {day: wednesday, opens: '11:00', closes: '22:00'}
+                  - {day: thursday, opens: '11:00', closes: '22:00'}
+                  - {day: friday, opens: '11:00', closes: '23:00'}
+                  - {day: saturday, opens: '11:00', closes: '23:00'}
+                  - {day: sunday, opens: '11:00', closes: '22:00'}
+        '401':
+          $ref: '#/components/responses/InvalidApiKey'
+        '404':
+          description: No store has that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: store_not_found
+                message: We couldn't find a store with id "store_nowhere".
+                field: id
+                fix: Get a store id from GET /stores.
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Your key from Mike's Developer Portal. Send it in the x-api-key header on every request.
+  responses:
+    InvalidApiKey:
+      description: The API key is missing or not valid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: invalid_api_key
+            message: We couldn't find a valid API key on this request.
+            fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+  schemas:
+    Address:
+      type: object
+      required: [street, city, state, zip]
+      properties:
+        street:
+          type: string
+          example: 3100 Sausage St
+        city:
+          type: string
+          example: Chicago
+        state:
+          type: string
+          example: IL
+        zip:
+          type: string
+          example: '60657'
+    Store:
+      type: object
+      required: [id, name, address, services, openNow]
+      properties:
+        id:
+          type: string
+          description: Send this to GET /stores/{id} for the store's hours.
+          example: store_lakeview
+        name:
+          type: string
+          example: Lakeview
+        address:
+          $ref: '#/components/schemas/Address'
+        services:
+          type: array
+          description: How customers can get their pizza.
+          items:
+            type: string
+            enum: [delivery, carryout]
+          example: [delivery, carryout]
+        openNow:
+          type: boolean
+          description: Whether the store was open when you made this request.
+          example: true
+    NearbyStore:
+      allOf:
+        - $ref: '#/components/schemas/Store'
+        - type: object
+          required: [distanceMiles]
+          properties:
+            distanceMiles:
+              type: number
+              description: Straight-line miles from the center of the searched zip code. Driving distance is usually longer.
+              example: 1.1
+    StoreSearch:
+      type: object
+      required: [searchedZip, stores]
+      properties:
+        searchedZip:
+          type: string
+          description: The zip code you searched for.
+          example: '60614'
+        stores:
+          type: array
+          description: The nearest stores, closest first.
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/NearbyStore'
+    StoreDetails:
+      allOf:
+        - $ref: '#/components/schemas/Store'
+        - type: object
+          required: [timeZone, hours]
+          properties:
+            timeZone:
+              type: string
+              description: The time zone the hours are in.
+              example: America/Chicago
+            hours:
+              type: array
+              description: Weekly hours. A day that isn't listed means the store is closed that day.
+              items:
+                $ref: '#/components/schemas/Hours'
+    Hours:
+      type: object
+      required: [day, opens, closes]
+      properties:
+        day:
+          type: string
+          enum: [monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+          example: monday
+        opens:
+          type: string
+          description: Opening time on a 24-hour clock.
+          example: '11:00'
+        closes:
+          type: string
+          description: Closing time on a 24-hour clock.
+          example: '22:00'
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: A short, stable code your app can check for.
+          example: unsupported_zip
+        message:
+          type: string
+          description: What went wrong, in plain words.
+          example: This demo doesn't cover zip code 90210.
+        field:
+          type: string
+          description: The part of the request that caused the error, if there is one.
+          example: zip
+        fix:
+          type: string
+          description: What to do next.
+          example: Try a Chicago-area zip code, like 60614.
+tags:
+  - name: Stores
+    description: Find stores and check their hours

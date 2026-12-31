@@ -1,0 +1,280 @@
+{
+  "note": "Made-up stores for a demo. The street names are not real. Zip code locations are approximate centers.",
+  "timeZone": "America/Chicago",
+  "zipCodes": [
+    { "zip": "60015", "latitude": 42.1705, "longitude": -87.859 },
+    { "zip": "60025", "latitude": 42.0758, "longitude": -87.8223 },
+    { "zip": "60035", "latitude": 42.1794, "longitude": -87.8059 },
+    { "zip": "60062", "latitude": 42.1254, "longitude": -87.8465 },
+    { "zip": "60077", "latitude": 42.0345, "longitude": -87.7541 },
+    { "zip": "60091", "latitude": 42.0765, "longitude": -87.7246 },
+    { "zip": "60201", "latitude": 42.0546, "longitude": -87.6943 },
+    { "zip": "60601", "latitude": 41.8858, "longitude": -87.6181 },
+    { "zip": "60607", "latitude": 41.8721, "longitude": -87.6578 },
+    { "zip": "60614", "latitude": 41.9229, "longitude": -87.6483 },
+    { "zip": "60622", "latitude": 41.9019, "longitude": -87.6779 },
+    { "zip": "60657", "latitude": 41.9399, "longitude": -87.6528 }
+  ],
+  "stores": [
+    {
+      "id": "store_deerfield",
+      "name": "Deerfield",
+      "address": {
+        "street": "12 Mozzarella Ln",
+        "city": "Deerfield",
+        "state": "IL",
+        "zip": "60015"
+      },
+      "latitude": 42.168,
+      "longitude": -87.848,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "21:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "21:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "21:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "21:00" },
+        { "day": "friday", "opens": "11:00", "closes": "22:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "22:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "21:00" }
+      ]
+    },
+    {
+      "id": "store_glenview",
+      "name": "Glenview",
+      "address": {
+        "street": "48 Marinara Way",
+        "city": "Glenview",
+        "state": "IL",
+        "zip": "60025"
+      },
+      "latitude": 42.079,
+      "longitude": -87.815,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "23:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "23:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    },
+    {
+      "id": "store_highland_park",
+      "name": "Highland Park",
+      "address": {
+        "street": "305 Oregano Ave",
+        "city": "Highland Park",
+        "state": "IL",
+        "zip": "60035"
+      },
+      "latitude": 42.185,
+      "longitude": -87.801,
+      "services": ["carryout"],
+      "hours": [
+        { "day": "tuesday", "opens": "11:00", "closes": "21:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "21:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "21:00" },
+        { "day": "friday", "opens": "11:00", "closes": "21:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "21:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "21:00" }
+      ]
+    },
+    {
+      "id": "store_skokie",
+      "name": "Skokie",
+      "address": {
+        "street": "77 Provolone Pl",
+        "city": "Skokie",
+        "state": "IL",
+        "zip": "60077"
+      },
+      "latitude": 42.031,
+      "longitude": -87.747,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "23:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "23:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    },
+    {
+      "id": "store_evanston",
+      "name": "Evanston",
+      "address": {
+        "street": "210 Focaccia St",
+        "city": "Evanston",
+        "state": "IL",
+        "zip": "60201"
+      },
+      "latitude": 42.049,
+      "longitude": -87.684,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "23:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "23:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "23:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "23:00" },
+        { "day": "friday", "opens": "11:00", "closes": "23:00" },
+        { "day": "saturday", "opens": "12:00", "closes": "23:00" },
+        { "day": "sunday", "opens": "12:00", "closes": "23:00" }
+      ]
+    },
+    {
+      "id": "store_winnetka",
+      "name": "Winnetka",
+      "address": {
+        "street": "9 Basil Ct",
+        "city": "Winnetka",
+        "state": "IL",
+        "zip": "60093"
+      },
+      "latitude": 42.107,
+      "longitude": -87.742,
+      "services": ["carryout"],
+      "hours": [
+        { "day": "monday", "opens": "16:00", "closes": "21:00" },
+        { "day": "tuesday", "opens": "16:00", "closes": "21:00" },
+        { "day": "wednesday", "opens": "16:00", "closes": "21:00" },
+        { "day": "thursday", "opens": "16:00", "closes": "21:00" },
+        { "day": "friday", "opens": "16:00", "closes": "21:00" },
+        { "day": "saturday", "opens": "12:00", "closes": "21:00" },
+        { "day": "sunday", "opens": "12:00", "closes": "21:00" }
+      ]
+    },
+    {
+      "id": "store_loop",
+      "name": "The Loop",
+      "address": {
+        "street": "500 Parmesan Plz",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60601"
+      },
+      "latitude": 41.885,
+      "longitude": -87.624,
+      "services": ["carryout"],
+      "hours": [
+        { "day": "monday", "opens": "10:30", "closes": "20:00" },
+        { "day": "tuesday", "opens": "10:30", "closes": "20:00" },
+        { "day": "wednesday", "opens": "10:30", "closes": "20:00" },
+        { "day": "thursday", "opens": "10:30", "closes": "20:00" },
+        { "day": "friday", "opens": "10:30", "closes": "20:00" }
+      ]
+    },
+    {
+      "id": "store_west_loop",
+      "name": "West Loop",
+      "address": {
+        "street": "640 Calzone Blvd",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60607"
+      },
+      "latitude": 41.876,
+      "longitude": -87.651,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "23:30" },
+        { "day": "saturday", "opens": "11:00", "closes": "23:30" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    },
+    {
+      "id": "store_wicker_park",
+      "name": "Wicker Park",
+      "address": {
+        "street": "1800 Pepperoni Ave",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60622"
+      },
+      "latitude": 41.906,
+      "longitude": -87.674,
+      "services": ["delivery"],
+      "hours": [
+        { "day": "monday", "opens": "16:00", "closes": "23:00" },
+        { "day": "tuesday", "opens": "16:00", "closes": "23:00" },
+        { "day": "wednesday", "opens": "16:00", "closes": "23:00" },
+        { "day": "thursday", "opens": "16:00", "closes": "23:00" },
+        { "day": "friday", "opens": "16:00", "closes": "23:59" },
+        { "day": "saturday", "opens": "12:00", "closes": "23:59" },
+        { "day": "sunday", "opens": "12:00", "closes": "23:00" }
+      ]
+    },
+    {
+      "id": "store_lakeview",
+      "name": "Lakeview",
+      "address": {
+        "street": "3100 Sausage St",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60657"
+      },
+      "latitude": 41.938,
+      "longitude": -87.655,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "23:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "23:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    },
+    {
+      "id": "store_north_center",
+      "name": "North Center",
+      "address": {
+        "street": "4000 Mushroom Rd",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60618"
+      },
+      "latitude": 41.951,
+      "longitude": -87.69,
+      "services": ["delivery", "carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "tuesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "22:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "22:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    },
+    {
+      "id": "store_uptown",
+      "name": "Uptown",
+      "address": {
+        "street": "4700 Jalapeno Dr",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60640"
+      },
+      "latitude": 41.968,
+      "longitude": -87.66,
+      "services": ["carryout"],
+      "hours": [
+        { "day": "monday", "opens": "11:00", "closes": "22:00" },
+        { "day": "wednesday", "opens": "11:00", "closes": "22:00" },
+        { "day": "thursday", "opens": "11:00", "closes": "22:00" },
+        { "day": "friday", "opens": "11:00", "closes": "22:00" },
+        { "day": "saturday", "opens": "11:00", "closes": "22:00" },
+        { "day": "sunday", "opens": "11:00", "closes": "22:00" }
+      ]
+    }
+  ]
+}

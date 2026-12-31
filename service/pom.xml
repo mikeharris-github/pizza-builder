@@ -52,8 +52,8 @@
 
     <build>
         <plugins>
-            <!-- Copies openapi.yaml into the service, so the API explorer can read it.
-                 It's a copy made on every build: always edit the one in the main folder. -->
+            <!-- Copies the API specs into the service, so the API explorer can read them.
+                 They're copies made on every build: always edit the ones in the main folder. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
@@ -71,6 +71,7 @@
                                     <directory>${project.basedir}/..</directory>
                                     <includes>
                                         <include>openapi.yaml</include>
+                                        <include>store-locator.yaml</include>
                                     </includes>
                                 </resource>
                             </resources>
