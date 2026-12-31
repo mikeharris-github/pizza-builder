@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>API explorer | Pizza Builder API</title>
+  <title>API explorer</title>
   <!-- Swagger UI: a free tool that turns an API spec into a page where you can try each endpoint.
        The version is fixed, and "integrity" makes the browser refuse the file if it was changed. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css"
@@ -20,7 +20,8 @@
 <body>
   <script src="/menu.js"></script>
   <h1>API explorer</h1>
-  <p>Try the Pizza Builder API from this page. You'll send real requests to the demo service.</p>
+  <p>Try the <strong id="api-name">Pizza Builder</strong> API from this page. You'll send real requests to the demo service.</p>
+  <p>Switch to: <a id="other-api" href="/explorer.html?api=store-locator">Store Locator</a></p>
 
   <form id="key-form" novalidate>
     <label for="my-key">1. Paste your sandbox key</label><br>
@@ -31,7 +32,7 @@
   <p id="key-message" role="status"></p>
   <p>Don't have one? <a href="/signup.html">Get a sandbox key</a></p>
 
-  <p>2. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code>GET /sizes</code> is a good first one.</p>
+  <p>2. Open an endpoint, choose <strong>Try it out</strong>, then <strong>Execute</strong>. <code id="first-call">GET /sizes</code> is a good first one.</p>
   <p id="explorer-error" class="error" role="alert"></p>
   <div id="explorer"></div>
 
@@ -40,12 +41,23 @@
   <script>
     const find = (id) => document.getElementById(id);
 
+    // Which API to show. explorer.html?api=store-locator shows the Store Locator.
+    // Anything else shows Pizza Builder. We never load a spec from an address in the link,
+    // because someone could use that to show their own page here.
+    const showStores = new URLSearchParams(window.location.search).get("api") === "store-locator";
+    if (showStores) {
+      find("api-name").textContent = "Store Locator";
+      find("other-api").textContent = "Pizza Builder";
+      find("other-api").href = "/explorer.html";
+      find("first-call").textContent = "GET /stores";
+    }
+
     if (typeof SwaggerUIBundle === "undefined") {
       find("explorer-error").textContent = "We couldn't load the explorer. Check your internet connection and refresh.";
     } else {
-      // Everything below the key box comes from openapi.yaml, so it always matches the spec.
+      // Everything below the key box comes from the API's spec, so the two always match.
       const explorer = SwaggerUIBundle({
-        url: "/openapi.yaml",
+        url: showStores ? "/store-locator.yaml" : "/openapi.yaml",
         domNode: find("explorer"),
         defaultModelsExpandDepth: -1, // hide the list of data shapes at the bottom
         // These calls come from the portal, not the developer's own code, so label them.
@@ -68,7 +80,7 @@
             "That doesn't look like a whole key. It starts with pb_test_ and has no spaces or quotes.";
           return;
         }
-        explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in openapi.yaml
+        explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in both specs
         find("key-message").textContent = "Got it. Your key will be sent with each request.";
       });
     }

@@ -5,6 +5,7 @@ const PORTAL_NAME = "Mike's Developer Portal";
 const MENU = [
   ["Home", "/"],
   ["Pizza Builder", "/pizza-builder.html"],
+  ["Store Locator", "/store-locator.html"],
   ["Quickstart", "/quickstart.html"],
   ["API explorer", "/explorer.html"],
   ["Dashboard", "/dashboard.html"],
@@ -23,11 +24,17 @@ const signedIn = session.then((me) => me !== null);
 {
   const menu = document.createElement("nav");
   menu.setAttribute("aria-label", "Portal");
-  menu.style.cssText = "display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1px solid #ccc;";
+  // Pages that use the new design style the menu in portal.css. The rest still need these styles.
+  // Once every page uses portal.css, everything about "styled" can go.
+  const styled = document.querySelector('link[href="/portal.css"]') !== null;
+  menu.className = "portal-menu";
+  if (!styled) {
+    menu.style.cssText = "display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1px solid #ccc;";
+  }
 
   const name = document.createElement("strong");
   name.textContent = PORTAL_NAME;
-  name.style.flexBasis = "100%"; // its own line, so the links fit below it
+  if (!styled) name.style.flexBasis = "100%"; // its own line, so the links fit below it
   menu.append(name);
 
   for (const [label, address] of MENU) {
@@ -37,7 +44,7 @@ const signedIn = session.then((me) => me !== null);
     // Marks the page you're on, for screen readers and with bold text.
     if (window.location.pathname === address) {
       link.setAttribute("aria-current", "page");
-      link.style.fontWeight = "bold";
+      if (!styled) link.style.fontWeight = "bold";
     }
     // "Sign in" stays hidden until we know you're signed out, so it never flashes by.
     if (address === "/signin.html") {

@@ -1,0 +1,102 @@
+/* The portal's design, in one place. A page joins by linking to this file.
+   To change the look everywhere, change the values in :root. For the website's orange,
+   set --accent to #c2410c. */
+:root {
+  --accent: #1a4fa3;
+  --text: #16171a;
+  --muted: #4a4e55;
+  --line: #e2e0dc;
+  --page: #f6f5f3;      /* behind the cards */
+  --card: #ffffff;
+  --code: #1d1e22;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 Inter, system-ui, sans-serif; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.08; font-weight: 600; letter-spacing: -0.025em; }
+h2 { font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
+h3 { font-size: 17px; font-weight: 600; }
+
+/* MENU: menu.js builds it */
+.portal-menu {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px;
+  padding: 12px max(24px, calc((100% - 1152px) / 2));   /* lines up with the page below */
+  background: var(--card); border-bottom: 1px solid var(--line); font-size: 15px;
+}
+.portal-menu strong { font-size: 17px; font-weight: 600; margin-right: auto; }
+.portal-menu a { color: var(--muted); text-decoration: none; padding: 8px 0; }
+.portal-menu a:hover, .portal-menu a[aria-current] { color: var(--accent); }
+.portal-menu button {
+  font: inherit; color: var(--muted); background: none; border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer;
+}
+.portal-menu span:empty { display: none; }   /* the sign-out error, when there isn't one */
+
+/* TOP OF A PRODUCT PAGE: the name, what it does, and an example */
+.hero { background: var(--card); border-bottom: 1px solid var(--line); }
+.hero > div {
+  max-width: 1200px; margin: 0 auto; padding: 56px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 40px 64px;
+}
+.hero > div > * { flex: 1 1 340px; min-width: 0; }
+.hero p { margin-top: 18px; font-size: 19px; color: var(--muted); }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.button {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 8px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 500; text-decoration: none;
+}
+.button.secondary { background: none; border-color: #8a8e94; color: var(--text); }
+
+/* PAGE: the "On this page" list, then the sections */
+.page {
+  max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 40px;
+}
+.on-this-page { flex: 1 1 180px; display: flex; flex-direction: column; font-size: 15px; }
+.on-this-page strong { font-size: 13px; font-weight: 600; color: var(--muted); padding-bottom: 6px; }
+.on-this-page a { color: var(--muted); text-decoration: none; padding: 8px 0; }
+.on-this-page a:hover { color: var(--accent); }
+.page > main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+/* Stays in view as you scroll, once the screen is wide enough for two columns */
+@media (min-width: 860px) { .on-this-page { position: sticky; top: 24px; } }
+
+/* SECTIONS: each one is its own card */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 32px;
+  display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 24px;
+}
+.card p, .card li { color: var(--muted); }
+.card ul, .card ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px 32px; }
+.columns > * { min-width: 0; }
+.columns h3 + p { margin-top: 4px; }
+.columns h3 + ul { margin-top: 8px; }
+.columns .label { font-size: 14px; margin-bottom: 8px; }
+.number { font-size: 22px; font-weight: 600; color: var(--accent); }
+
+/* CODE AND TABLES */
+code { font-family: var(--mono); font-size: 0.87em; overflow-wrap: anywhere; }
+pre {
+  margin: 0; padding: 20px; border-radius: 8px; background: var(--code); color: #ecebe8;
+  font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 16px 11px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 13px; font-weight: 600; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 640px) {
+  .portal-menu { padding: 12px 16px; gap: 0 20px; }
+  .portal-menu strong { flex-basis: 100%; }
+  .hero > div { padding: 40px 16px; }
+  .on-this-page { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .on-this-page strong { grid-column: 1 / -1; }
+  .page { padding: 28px 16px 56px; }
+  .card { padding: 22px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

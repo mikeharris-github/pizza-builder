@@ -8,13 +8,13 @@
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
     .button { display: inline-block; padding: 8px 16px; background: #1a4fa3; color: #fff; text-decoration: none; }
-    .product { border: 1px solid #ccc; padding: 4px 20px; }
+    .product { border: 1px solid #ccc; padding: 4px 20px; margin-bottom: 20px; }
   </style>
 </head>
 <body>
   <script src="/menu.js"></script>
   <h1 id="portal-name">Developer portal</h1>
-  <p>Get a key, make your first call and build something. Pizza Builder is the first API here.</p>
+  <p>Get a key, make your first call and build something. There are two APIs here, and one key works for both.</p>
   <p><a class="button" href="/quickstart.html">Get started</a></p>
   <!-- One of these shows, depending on whether you're signed in -->
   <p id="signed-out" hidden>Been here before? <a href="/signin.html">Sign in</a> to see your keys.</p>
@@ -29,6 +29,14 @@
       <li><a href="/quickstart.html">Order your first pizza</a></li>
       <li><a href="/pizza-builder.html#endpoints">See every endpoint</a></li>
       <li><a href="/pizza-builder.html#ai">Use it from an AI assistant</a></li>
+    </ul>
+  </section>
+  <section class="product">
+    <h3><a href="/store-locator.html">Store Locator</a></h3>
+    <p>Find the pizza stores nearest to a zip code. All the stores are made up.</p>
+    <ul>
+      <li><a href="/store-locator.html#examples">See an example</a></li>
+      <li><a href="/store-locator.html#endpoints">See every endpoint</a></li>
     </ul>
   </section>
 

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store Locator API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+  <script src="/menu.js"></script>
+  <!-- The product page for the Store Locator API, and the first page to use portal.css.
+       The endpoints, zip codes, rules and errors here also live in store-locator.yaml,
+       so when the API changes, change this page too. -->
+  <header class="hero">
+    <div>
+      <div>
+        <h1>Store Locator API</h1>
+        <p>Send a zip code and get the 3 nearest pizza stores. It's a demo, so all the stores are made up.</p>
+        <div class="buttons">
+          <a class="button" href="/signup.html">Get a sandbox key</a>
+          <a class="button secondary" href="/explorer.html?api=store-locator">Try it in the API explorer</a>
+        </div>
+      </div>
+      <pre>curl "http://localhost:8080/stores?zip=60614" \
+  -H "x-api-key: pb_test_EXAMPLE"</pre>
+    </div>
+  </header>
+
+  <div class="page">
+    <nav class="on-this-page" aria-label="On this page">
+      <strong>On this page</strong>
+      <a href="#how-it-works">How it works</a>
+      <a href="#endpoints">Endpoints</a>
+      <a href="#examples">Examples</a>
+      <a href="#zip-codes">Zip codes</a>
+      <a href="#rules">Rules</a>
+      <a href="#errors">Errors</a>
+      <a href="#production">Go live</a>
+    </nav>
+
+    <main>
+      <section class="card" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="columns">
+          <div>
+            <div class="number">1</div>
+            <h3>Search by zip code</h3>
+            <p>Get the 3 nearest stores, closest first.</p>
+          </div>
+          <div>
+            <div class="number">2</div>
+            <h3>Narrow it down</h3>
+            <p>Ask for only the stores that offer delivery, or only carryout.</p>
+          </div>
+          <div>
+            <div class="number">3</div>
+            <h3>Look up a store</h3>
+            <p>Use a store's id to get its hours for the week.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="endpoints">
+        <h2>Endpoints</h2>
+        <p>Send your key in the <code>x-api-key</code> header on every request.</p>
+        <table>
+          <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /stores?zip=60614</code></td><td>Find the 3 nearest stores</td></tr>
+            <tr><td><code>GET /stores/{id}</code></td><td>Look up one store and its hours</td></tr>
+          </tbody>
+        </table>
+        <h3>Search settings</h3>
+        <table>
+          <thead><tr><th>Setting</th><th>Needed?</th><th>What to send</th></tr></thead>
+          <tbody>
+            <tr><td><code>zip</code></td><td>Yes</td><td>A 5-digit zip code from <a href="#zip-codes">the list below</a></td></tr>
+            <tr><td><code>orderType</code></td><td>No</td><td><code>delivery</code> or <code>carryout</code>. Leave it out to see every store.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="examples">
+        <h2>Examples</h2>
+        <h3>Find stores that offer carryout</h3>
+        <div class="columns">
+          <div>
+            <p class="label">Send this</p>
+            <pre>GET /stores?zip=60614&amp;orderType=carryout</pre>
+          </div>
+          <div>
+            <p class="label">You get back 3 stores. Here's the first one:</p>
+            <pre>{
+  "searchedZip": "60614",
+  "stores": [
+    {
+      "id": "store_lakeview",
+      "name": "Lakeview",
+      "address": {
+        "street": "3100 Sausage St",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60657"
+      },
+      "orderTypes": ["delivery", "carryout"],
+      "openNow": true,
+      "distanceMiles": 1.1
+    },
+    ...
+  ]
+}</pre>
+          </div>
+        </div>
+        <h3>Look up a store's hours</h3>
+        <div class="columns">
+          <div>
+            <p class="label">Send the store's id</p>
+            <pre>GET /stores/store_lakeview</pre>
+          </div>
+          <div>
+            <p class="label">You get the same details, plus the hours</p>
+            <pre>{
+  "id": "store_lakeview",
+  "name": "Lakeview",
+  ...
+  "timeZone": "America/Chicago",
+  "hours": [
+    {
+      "day": "monday",
+      "opens": "11:00",
+      "closes": "22:00"
+    },
+    ...
+  ]
+}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="zip-codes">
+        <h2>Zip codes</h2>
+        <p>This demo covers 12 zip codes in the Chicago area. Any other zip code gets an <code>unsupported_zip</code> error.</p>
+        <table>
+          <thead><tr><th>Area</th><th>Zip codes</th></tr></thead>
+          <tbody>
+            <tr><td>Chicago</td><td>60601, 60607, 60614, 60622, 60657</td></tr>
+            <tr><td>North suburbs</td><td>60015, 60025, 60035, 60062, 60077, 60091, 60201</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="rules">
+        <h2>Rules</h2>
+        <div class="columns">
+          <div>
+            <h3>Search results</h3>
+            <ul>
+              <li>You get the nearest stores, even if none are in the zip code you sent.</li>
+              <li>Distance is a straight line from the middle of the zip code, so the drive is usually longer.</li>
+              <li>Some stores only deliver, and some only do carryout. Check <code>orderTypes</code>.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Hours</h3>
+            <ul>
+              <li>Closed stores are included. Check <code>openNow</code>.</li>
+              <li>Hours use a 24-hour clock, in the store's time zone.</li>
+              <li>If a day isn't listed, the store is closed that day.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="errors">
+        <h2>Errors</h2>
+        <p>Every error looks the same. Use <code>code</code> in your app, and read <code>fix</code> to see what to do next.</p>
+        <pre>{
+  "code": "unknown_order_type",
+  "message": "We don't have an order type called \"dinein\".",
+  "field": "orderType",
+  "fix": "Send delivery or carryout, or leave orderType out to see every store."
+}</pre>
+        <table>
+          <thead><tr><th>Status</th><th>Code</th><th>What to do</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td><code>missing_zip</code></td><td>Add a zip code</td></tr>
+            <tr><td>400</td><td><code>invalid_zip</code></td><td>Send exactly 5 digits</td></tr>
+            <tr><td>400</td><td><code>unsupported_zip</code></td><td>Use a zip code from <a href="#zip-codes">the list</a></td></tr>
+            <tr><td>400</td><td><code>unknown_order_type</code></td><td>Send <code>delivery</code> or <code>carryout</code></td></tr>
+            <tr><td>401</td><td><code>invalid_api_key</code></td><td>Send your whole key in the <code>x-api-key</code> header</td></tr>
+            <tr><td>404</td><td><code>store_not_found</code></td><td>Search for stores to get an id</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="production">
+        <h2>Go live</h2>
+        <p>There's no identity check for this API, because it only has public data. Create a production key on your dashboard and use it right away.</p>
+        <div><a class="button" href="/dashboard.html">Go to your dashboard</a></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
