@@ -32,6 +32,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/explorer.html", // the API explorer: it sends your key with each request it makes
                         "/openapi.yaml", // the API spec, which the explorer reads
                         "/store-locator.yaml", // the Store Locator's spec
+                        "/loyalty.yaml", // the Loyalty API's spec
                         "/quickstart.html", // the quickstart: you get your key there
                         "/sign-in-links", // sign-in: for people using the portal, not code using the API
                         "/sign-in",      // opening a sign-in link

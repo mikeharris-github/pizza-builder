@@ -20,4 +20,4 @@ jobs:
           node-version: 22
 
       - name: Lint the API specs with Spectral
-        run: npx -y @stoplight/spectral-cli@6 lint openapi.yaml store-locator.yaml --ruleset .spectral.yaml
+        run: npx -y @stoplight/spectral-cli@6 lint openapi.yaml store-locator.yaml loyalty.yaml --ruleset .spectral.yaml

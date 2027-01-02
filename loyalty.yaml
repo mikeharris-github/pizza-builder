@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: Loyalty API
+  version: 0.1.0
+  description: >-
+    See how many pizza points a customer has. All customers are made up. This
+    first version always answers for the same test customer, because an API key
+    says which developer is calling, not which customer. Customer sign-in
+    comes next.
+  contact:
+    name: Mike Harris
+servers:
+  - url: http://localhost:8080
+    description: The service running on your own computer
+security:
+  - ApiKeyAuth: []
+paths:
+  /loyalty/points:
+    get:
+      summary: Get a customer's points balance
+      description: >-
+        Returns the customer's current points balance and nothing else about
+        them. There's no setting for choosing a customer, on purpose. For now
+        you always get the test customer, who has 240 points.
+      operationId: getPoints
+      tags:
+        - Loyalty
+      responses:
+        '200':
+          description: The points balance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsBalance'
+              example:
+                points: 240
+        '401':
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: invalid_api_key
+                message: We couldn't find a valid API key on this request.
+                fix: Send your key in the x-api-key header. No key yet? Get one from POST /developers.
+        '403':
+          description: This is a production key, and its owner isn't approved for the Loyalty API yet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: product_not_approved
+                message: Your production key isn't approved for the Loyalty API yet.
+                fix: Complete verification at /production-key.html. Until then, use your sandbox key.
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Your key from Mike's Developer Portal. Send it in the x-api-key header on every request.
+  schemas:
+    PointsBalance:
+      type: object
+      required: [points]
+      properties:
+        points:
+          type: integer
+          minimum: 0
+          description: How many points the customer has right now.
+          example: 240
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: A short, stable code your app can check for.
+          example: invalid_api_key
+        message:
+          type: string
+          description: What went wrong, in plain words.
+          example: We couldn't find a valid API key on this request.
+        fix:
+          type: string
+          description: What to do next.
+          example: Send your key in the x-api-key header.
+tags:
+  - name: Loyalty
+    description: See a customer's points

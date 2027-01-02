@@ -53,7 +53,7 @@ public class ApiExceptionHandler {
                 "unknown_path",
                 "This API has no endpoint at \"" + request.getRequestURI() + "\".",
                 null,
-                "Check the URL. The endpoints are /developers, /sizes, /crusts, /toppings, /quotes, /orders and /stores."));
+                "Check the URL. The endpoints are /developers, /sizes, /crusts, /toppings, /quotes, /orders, /stores and /loyalty/points."));
     }
 
     // The URL is right but the method is wrong, e.g. GET /orders. -> 405 method_not_allowed

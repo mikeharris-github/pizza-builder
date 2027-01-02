@@ -57,7 +57,8 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
 
     // One production key works for every product, but each product has its own rule:
     //   Store Locator: public data, so every key works.
-    //   Everything else (today, Pizza Builder): the key's owner has to be verified.
+    //   Everything else (Pizza Builder and Loyalty): the key's owner has to be verified.
+    //   It's one identity check, so passing it opens both.
     // It's written this way around on purpose. If we add a product and forget to set its rule,
     // it starts out locked, not open to everyone.
     private void checkApproval(String key, Object handler) {
@@ -68,13 +69,15 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
         if (endpoint.getBeanType() == StoreController.class) {
             return;
         }
+        // The product's name, for the error message.
+        String product = endpoint.getBeanType() == LoyaltyController.class ? "the Loyalty API" : "Pizza Builder";
         // Empty for sandbox keys, so they skip this check and work with everything.
         // We look up the status on every call, so a change takes effect right away.
         apiKeys.findProductionOwner(key).ifPresent(email -> {
             if (!verifications.current(email).status().equals("approved")) {
                 throw new ApiException(HttpStatus.FORBIDDEN, new ApiError(
                         "product_not_approved",
-                        "Your production key isn't approved for Pizza Builder yet.",
+                        "Your production key isn't approved for " + product + " yet.",
                         null,
                         "Complete verification at /production-key.html. Until then, use your sandbox key."));
             }
