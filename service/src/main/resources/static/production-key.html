@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Get verified for Pizza Builder</title>
+  <title>Get verified</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -15,7 +15,7 @@
 <body>
   <script src="/menu.js"></script>
   <main class="simple">
-  <h1>Get verified for Pizza Builder</h1>
+  <h1>Get verified</h1>
   <p id="error" class="error" role="alert"></p>
 
   <!-- Hidden until the service says who is signed in -->
@@ -24,7 +24,7 @@
 
     <!-- INTRO: only shown before someone submits the form -->
     <div id="intro" class="stack">
-    <p>Pizza Builder places orders, so we check who you are before your production key works with it. Your sandbox key keeps working the whole time.</p>
+    <p>Pizza Builder places orders and Loyalty has customer data, so we check who you are before your production key works with them. You only do this once. Your sandbox key keeps working the whole time.</p>
 
     <section class="card">
     <h2>What to expect</h2>
@@ -32,7 +32,7 @@
       <li><strong>Tell us who you are.</strong> About 2 minutes. You'll need a name, date of birth, home address and Social Security number. For a business, you'll also need its name, address and tax ID, and the details are for its owner. Make all of it up.</li>
       <li><strong>We check your details.</strong> In this demo, it happens right away.</li>
       <li><strong>You get a result.</strong> You're approved, we need one more thing, or we couldn't verify you. If we need something, we'll tell you exactly what to fix.</li>
-      <li><strong>Go live.</strong> Once you're approved, your production key works with Pizza Builder.</li>
+      <li><strong>Go live.</strong> Once you're approved, your production key works with Pizza Builder and Loyalty.</li>
     </ol>
 
     </section>
@@ -40,7 +40,7 @@
     <section class="card">
     <!-- Individuals are checked with KYC, businesses with KYB. People using the page don't need those terms. -->
     <fieldset>
-      <legend>Who will use Pizza Builder?</legend>
+      <legend>Who will use these APIs?</legend>
       <label><input type="radio" name="account-type" autocomplete="off" value="individual"> Just me (an individual)</label><br>
       <label><input type="radio" name="account-type" autocomplete="off" value="business"> My business</label>
     </fieldset>
@@ -105,7 +105,7 @@
     </div>
 
     <div id="start-over-section" class="card" hidden>
-      <p>Demo only: clear your result and try a different one. Your production keys won't work with Pizza Builder until you're approved again. A real product wouldn't have this button.</p>
+      <p>Demo only: clear your result and try a different one. Your production keys won't work with Pizza Builder or Loyalty until you're approved again. A real product wouldn't have this button.</p>
       <button id="start-over" class="secondary" type="button">Start over</button>
     </div>
   </div>
@@ -116,7 +116,7 @@
   <script>
     const find = (id) => document.getElementById(id);
 
-    const KEY_WORKS = "Your production key now works with Pizza Builder. Don't have one yet? Create it on your dashboard.";
+    const KEY_WORKS = "Your production key now works with Pizza Builder and Loyalty. Don't have one yet? Create it on your dashboard.";
 
     // What to say for each final result.
     const RESULTS = {

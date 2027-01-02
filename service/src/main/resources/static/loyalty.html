@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loyalty API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+  <script src="/menu.js"></script>
+  <!-- The product page for the Loyalty API. The look comes from portal.css.
+       The endpoint, rules and errors here also live in loyalty.yaml,
+       so when the API changes, change this page too. -->
+  <header class="hero">
+    <div>
+      <div>
+        <h1>Loyalty API</h1>
+        <p>See how many pizza points a customer has. It's a demo, so the customer and the points are made up.</p>
+        <div class="buttons">
+          <a class="button" href="/signup.html">Get a sandbox key</a>
+          <a class="button secondary" href="/explorer.html?api=loyalty">Try it in the API explorer</a>
+        </div>
+      </div>
+      <pre>curl http://localhost:8080/loyalty/points \
+  -H "x-api-key: pb_test_EXAMPLE"</pre>
+    </div>
+  </header>
+
+  <div class="page">
+    <nav class="on-this-page" aria-label="On this page">
+      <strong>On this page</strong>
+      <a href="#how-it-works">How it works</a>
+      <a href="#endpoints">Endpoint</a>
+      <a href="#examples">Example</a>
+      <a href="#rules">Rules</a>
+      <a href="#errors">Errors</a>
+      <a href="#production">Go live</a>
+    </nav>
+
+    <main>
+      <section class="card" id="how-it-works">
+        <h2>How it works</h2>
+        <div class="columns">
+          <div>
+            <div class="number">1</div>
+            <h3>Send your key</h3>
+            <p>It tells us which developer is calling.</p>
+          </div>
+          <div>
+            <div class="number">2</div>
+            <h3>Get the balance</h3>
+            <p>You get one number: the customer's points.</p>
+          </div>
+        </div>
+        <p><strong>There's one test customer for now.</strong> Every call returns the same balance, because a key says who the developer is, not who the customer is. Customer sign-in comes next.</p>
+      </section>
+
+      <section class="card" id="endpoints">
+        <h2>Endpoint</h2>
+        <p>Send your key in the <code>x-api-key</code> header on every request.</p>
+        <table>
+          <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /loyalty/points</code></td><td>Get the customer's points balance</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="examples">
+        <h2>Example</h2>
+        <div class="columns">
+          <div>
+            <p class="label">Send this</p>
+            <pre>GET /loyalty/points</pre>
+          </div>
+          <div>
+            <p class="label">You get back</p>
+            <pre>{
+  "points": 240
+}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="rules">
+        <h2>Rules</h2>
+        <ul>
+          <li>You only get the points balance. We leave out the customer's name, email and orders.</li>
+          <li>You can't choose a customer. If you could, any developer could look up anyone.</li>
+          <li>You can read points, but you can't add or spend them.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="errors">
+        <h2>Errors</h2>
+        <p>Every error looks the same. Use <code>code</code> in your app, and read <code>fix</code> to see what to do next.</p>
+        <pre>{
+  "code": "product_not_approved",
+  "message": "Your production key isn't approved for the Loyalty API yet.",
+  "fix": "Complete verification at /production-key.html. Until then, use your sandbox key."
+}</pre>
+        <table>
+          <thead><tr><th>Status</th><th>Code</th><th>What to do</th></tr></thead>
+          <tbody>
+            <tr><td>401</td><td><code>invalid_api_key</code></td><td>Send your whole key in the <code>x-api-key</code> header</td></tr>
+            <tr><td>403</td><td><code>product_not_approved</code></td><td>Get verified, or use your sandbox key</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="production">
+        <h2>Go live</h2>
+        <p>Your sandbox key works right away. This API has customer data, so we check who you are before your production key works with it. It's the same check as Pizza Builder, so you only do it once.</p>
+        <div class="buttons">
+          <a class="button" href="/dashboard.html">Go to your dashboard</a>
+          <a class="button secondary" href="/production-key.html">Get verified</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

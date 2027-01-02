@@ -34,6 +34,7 @@
   <div id="apis" role="group" aria-labelledby="apis-label">
     <button type="button" data-api="pizza-builder"><strong>Pizza Builder</strong><small>Price a pizza and order it</small></button>
     <button type="button" data-api="store-locator"><strong>Store Locator</strong><small>Find the nearest stores</small></button>
+    <button type="button" data-api="loyalty"><strong>Loyalty</strong><small>See a customer's points</small></button>
   </div>
 
   </section>
@@ -41,7 +42,7 @@
   <section class="card">
   <h2>2. Paste your sandbox key</h2>
   <form id="key-form" novalidate>
-    <label for="my-key">Your key (it works with both APIs)</label><br>
+    <label for="my-key">Your key (it works with every API)</label><br>
     <input id="my-key" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="submit">Use this key</button>
   </form>
@@ -69,13 +70,14 @@
     const APIS = {
       "pizza-builder": { spec: "/openapi.yaml", firstCall: "GET /sizes" },
       "store-locator": { spec: "/store-locator.yaml", firstCall: "GET /stores" },
+      "loyalty": { spec: "/loyalty.yaml", firstCall: "GET /loyalty/points" },
     };
 
     let explorer;
     let key = ""; // remembered while the page is open, so switching APIs doesn't mean pasting it again
 
     const useKey = () => {
-      if (key) explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in both specs
+      if (key) explorer.preauthorizeApiKey("ApiKeyAuth", key); // the name of the key rule in every spec
     };
 
     const showApi = (name) => {
@@ -111,9 +113,9 @@
       });
     }
 
-    // explorer.html?api=store-locator opens on the Store Locator. Anything else opens on Pizza Builder.
+    // explorer.html?api=loyalty opens on Loyalty. A name that isn't in the list opens on Pizza Builder.
     const asked = new URLSearchParams(window.location.search).get("api");
-    showApi(asked === "store-locator" ? asked : "pizza-builder");
+    showApi(Object.hasOwn(APIS, asked) ? asked : "pizza-builder");
 
     find("key-form").addEventListener("submit", (event) => {
       event.preventDefault(); // stay on this page instead of reloading it
@@ -128,7 +130,7 @@
       if (!explorer) return; // the explorer didn't load, and the page already says so
       key = pasted;
       useKey();
-      find("key-message").textContent = "Got it. Your key will be sent with each request, to either API.";
+      find("key-message").textContent = "Got it. Your key will be sent with each request, whichever API you choose.";
     });
   </script>
 </body>

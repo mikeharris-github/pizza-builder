@@ -54,10 +54,12 @@
       <thead><tr><th>Product</th><th>Status</th><th>Next step</th></tr></thead>
       <tbody>
         <tr><td>Store Locator</td><td>Ready to use</td><td>None</td></tr>
-        <tr><td>Pizza Builder</td><td id="pizza-status"></td><td id="pizza-next"></td></tr>
+        <!-- One identity check covers both of these, so they always show the same status. -->
+        <tr><td>Pizza Builder</td><td class="check-status"></td><td class="check-next"></td></tr>
+        <tr><td>Loyalty</td><td class="check-status"></td><td class="check-next"></td></tr>
       </tbody>
     </table>
-    <p>Pizza Builder places orders, so we check who you are first. Store Locator only has public data, so it doesn't need a check. Sandbox keys work with both.</p>
+    <p>Pizza Builder places orders and Loyalty has customer data, so we check who you are first. It's one check for both. Store Locator only has public data, so it doesn't need one. Sandbox keys work with all three.</p>
     </section>
   </div>
   </main>
@@ -65,7 +67,7 @@
   <script>
     const find = (id) => document.getElementById(id);
 
-    // Where someone stands with Pizza Builder, and the one thing to do next.
+    // Where someone stands with the identity check, and the one thing to do next.
     // Nobody should have to email us to ask.
     const describe = ({ status, triesLeft }) => {
       const tries = triesLeft === 1 ? "1 try" : `${triesLeft} tries`;
@@ -109,14 +111,16 @@
           addRow(key.environment, key.lastFour, new Date(key.createdAt), -1); // -1 means at the end
         }
         const [status, nextStep] = describe(body.verification);
-        find("pizza-status").textContent = status;
-        if (nextStep) {
+        for (const cell of document.querySelectorAll(".check-status")) cell.textContent = status;
+        for (const cell of document.querySelectorAll(".check-next")) {
+          if (!nextStep) {
+            cell.textContent = "None";
+            continue;
+          }
           const link = document.createElement("a");
           link.href = "/production-key.html";
           link.textContent = nextStep;
-          find("pizza-next").append(link);
-        } else {
-          find("pizza-next").textContent = "None";
+          cell.append(link);
         }
         find("content").hidden = false;
       } catch (problem) {

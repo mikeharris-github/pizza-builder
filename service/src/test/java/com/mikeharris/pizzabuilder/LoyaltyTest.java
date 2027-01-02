@@ -48,6 +48,13 @@ class LoyaltyTest {
                 .andExpect(jsonPath("$.code").value("invalid_api_key"));
     }
 
+    // The product page and the spec are for people who don't have a key yet.
+    @Test
+    void thePageAndSpecOpenWithoutAKey() throws Exception {
+        api.perform(get("/loyalty.html")).andExpect(status().isOk());
+        api.perform(get("/loyalty.yaml")).andExpect(status().isOk());
+    }
+
     // Customer data, so a production key is refused until its owner is verified.
     @Test
     void aProductionKeyNeedsVerification() throws Exception {
