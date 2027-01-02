@@ -72,6 +72,7 @@
                                     <includes>
                                         <include>openapi.yaml</include>
                                         <include>store-locator.yaml</include>
+                                        <include>loyalty.yaml</include>
                                     </includes>
                                 </resource>
                             </resources>
