@@ -227,7 +227,7 @@ You'll land on a dashboard that lists your keys by their last four characters an
 
 A real platform often checks who you are before you go live, especially if money or personal data is involved. A pizza API doesn't need that. I built it to work through how it should feel for a developer.
 
-**The check is simulated, so never enter real information.** Sign in and choose **Create a production key** on the dashboard. It works with the Store Locator API right away. For Pizza Builder, choose **Get verified**, then **Just me** or **My business**. Make up everything on the form.
+**The check is simulated, so never enter real information.** Sign in and choose **Create a production key** on the dashboard. It works with the Store Locator API right away. For Pizza Builder and Loyalty, choose **Get verified**, then **Just me** or **My business**. Make up everything on the form.
 
 **Just me** checks one person. The industry calls this KYC (know your customer). The fake Social Security number decides the result:
 
@@ -251,7 +251,7 @@ Production keys start with `pb_prod_` and are shown once, like sandbox keys. To 
 - **You know what to expect.** The page lists the steps before you start, and the dashboard always shows your status and what to do next.
 - **"Needs info" is a pause, not a rejection.** You fix the one thing that's wrong, even if you leave and come back later.
 - **Your answers are never saved.** The database keeps only the result and the number of tries. Social Security numbers that don't start with 000, and tax IDs that don't start with 00, are turned away, because real ones never start that way.
-- **The check matches the risk.** One production key works for every product, but each product has its own rule. The Store Locator API only has public data, so any production key works. Pizza Builder places orders, so the key's owner has to be verified first. Until then, it answers with a 403 `product_not_approved`.
+- **The check matches the risk.** One production key works for every product, but each product has its own rule. The Store Locator API only has public data, so any production key works. Pizza Builder places orders and the Loyalty API has customer data, so the key's owner has to be verified first. It's one check for both. Until then, they answer with a 403 `product_not_approved`.
 - **The rule lives in the service, not only on the page.** It's checked on every call, so a change takes effect right away. A new product starts out locked until someone sets its rule.
 
 **A shortcut I took:** the business form asks whoever is signing up for the owner's personal details. In a real company, the developer probably doesn't have those and shouldn't see them. A better version would send the owner a private link to fill in their own part.
